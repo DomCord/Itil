@@ -1,5 +1,21 @@
 # Validação — ITIL v5 e AI-901
 
+## Áudio gravado no Game ITIL — 03/12/2026
+
+As 194 questões dos três bancos ITIL receberam enunciados, alternativas e explicações narrados com Microsoft Daniel (pt-BR), ritmo +12%, pausa de 550 ms após as letras e sem saudação de abertura. Foram gerados 773 MP3 únicos, totalizando 66,9 MiB; o maior arquivo tem menos de 1 MiB. Todos foram decodificados com FFmpeg sem erros. O servidor local entrega os arquivos como `audio/mpeg`, e o Game carrega somente a sequência em reprodução.
+
+As 14 suítes de testes passaram. `tests/game-audio.test.mjs` confere a cobertura e os textos das 194 questões, existência dos arquivos, mapeamento após embaralhamento, letra correta na correção, pausa sem duplicação, ausência da saudação, substituição por voz do navegador quando o áudio falta ou o texto muda, cancelamento, eventos concorrentes de falha e orientação quando o navegador bloqueia autoplay. As regressões de pontuação, histórico, contas, métricas, simulados, outros cursos e vídeos foram preservadas.
+
+No navegador, uma fixture local com usuário de QA separado confirmou a reprodução dos MP3 até a conclusão da leitura, correção com alternativa embaralhada, próxima rodada, repetição, silenciamento/reativação e interrupção ao voltar ao curso. Não houve erros no console nem transbordamento horizontal. Captura: `.qa/itil-game-audio.png`. A tela real de login foi conferida em `http://localhost:8081/`, sem autenticar ou modificar contas reais.
+
+Reexecutar: `node tests/game-audio.test.mjs` e `node tests/game.test.mjs`. Regenerar o áudio: `node scripts/prepare-itil-audio.mjs` seguido de `scripts/generate-itil-audio.ps1` no Windows com a voz Daniel e FFmpeg.
+
+## Dificuldade adaptativa por questão ITIL — 03/12/2026
+
+`tests/question-metrics.test.mjs` verifica 194 IDs únicos, score suavizado, neutralidade com menos de cinco respostas, ordenação crescente da partida, cotas 6/5/5, integridade dos gabaritos, coleta comum em quiz e Game, persistência, isolamento por usuário, retomada e repetição sem duplicação, nova tentativa, progresso legado, exclusão dos outros cursos e falhas de armazenamento. Também verifica que registros de abas distintas não se substituem e que o score exibido não muda durante a partida. As estatísticas começam nas novas respostas confirmadas.
+
+As 13 suítes passaram. Uma comparação com a versão anterior confirmou que os enunciados, alternativas, gabaritos e explicações das 194 questões foram preservados, acrescentando somente os IDs. No navegador, a partida com dados de teste exibiu score 22,2/100 e zero erros em cinco respostas na primeira rodada; a confirmação manteve o score da partida e mostrou a correção normalmente. Não houve transbordamento horizontal em 1280 px. Captura: `.qa/game-adaptive.png`, fora do Git.
+
 ## Game ITIL v5 — 03/12/2026
 
 O teste do Game também cobre o histórico de pontuações: vitória, erro e parada confirmada; registro imediato e único; pontuação zero; datas no horário de Brasília; ordenação; persistência após recarga; isolamento por usuário; paginação; ausência de registros para partidas abandonadas; dados inválidos e falhas de gravação sem interromper o resultado.

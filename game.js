@@ -1,4 +1,4 @@
-/* Game ITIL: estado independente dos simulados e narração pelo navegador. */
+/* Game ITIL: estado independente dos simulados e narração em áudio. */
 const GameModule = (() => {
   const PRIZES = [1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 300000, 400000, 500000, 1000000];
   const ROUND_COUNT = PRIZES.length;
@@ -12,8 +12,6 @@ const GameModule = (() => {
   const plainText = value => String(value).replace(/`/g, '').replace(/\s+/g, ' ').trim();
   const canPlay = () => AuthGate.isAuthenticated() && (AuthGate.canAccessCourse?.('itil') ?? true);
   let state = null;
-  let speechVersion = 0;
-  let speechQueue = [];
   let muted = false;
   let historyLimit = 10;
 
@@ -67,6 +65,7 @@ const GameModule = (() => {
   }
 
   function createQuestions() {
+    const metrics = typeof QuestionMetrics !== 'undefined' ? QuestionMetrics.snapshot() : null;
     const seen = new Set();
     const banks = SIMULADOS.filter(sim => !sim.course || sim.course === 'itil').slice(0, 3).map((sim, bank) => ({
       bank,
@@ -78,19 +77,33 @@ const GameModule = (() => {
       }))
     }));
     if (banks.length !== 3 || banks.some(bank => bank.questions.length < QUESTIONS_PER_BANK + 1)) throw new Error('Os três simulados ITIL precisam estar disponíveis para iniciar o game.');
-    return shuffled(shuffled(banks).flatMap(({ bank, questions }, position) => questions.slice(0, QUESTIONS_PER_BANK + (position < ROUND_COUNT % 3 ? 1 : 0)).map(question => {
+    const selected = shuffled(shuffled(banks).flatMap(({ bank, questions }, position) => questions.slice(0, QUESTIONS_PER_BANK + (position < ROUND_COUNT % 3 ? 1 : 0)).map(question => {
       const order = shuffled([0, 1, 2, 3]);
       const correctIndex = LETTERS.indexOf(question.a);
       const correctText = question.o[correctIndex];
       const explanation = typeof correctExplanation === 'function'
         ? correctExplanation(question, correctText)
         : question.x?.[correctIndex] || question.e || correctText;
-      return { q: question.q, o: order.map(i => question.o[i]), a: LETTERS[order.indexOf(correctIndex)], explanation, bank };
+      return { id: question.id, q: question.q, o: order.map(i => question.o[i]), optionOrder: order, a: LETTERS[order.indexOf(correctIndex)], explanation, bank,
+        metrics: metrics?.get(question.id) || { attempts: 0, errors: 0, score: 50, rankingScore: 50, provisional: true, available: false } };
     })));
+    return selected.sort((a, b) => a.metrics.rankingScore - b.metrics.rankingScore);
+  }
+
+  function difficultyMarkup(question) {
+    const stats = question.metrics;
+    if (!stats.available) return '<p class="game-difficulty">Estatísticas indisponíveis neste navegador. Esta partida usa ordem aleatória.</p>';
+    const detail = stats.provisional ? `Dificuldade em avaliação · ${stats.attempts} ${stats.attempts === 1 ? 'resposta' : 'respostas'}`
+      : `Dificuldade observada: ${stats.score.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}/100 · ${stats.errors} ${stats.errors === 1 ? 'erro' : 'erros'} em ${stats.attempts} respostas`;
+    return `<p class="game-difficulty">${detail}</p>`;
+  }
+
+  function metricsWarning() {
+    return state.metricsWriteFailed ? '<p class="game-history-warning" role="status">Algumas estatísticas desta partida não puderam ser salvas neste navegador.</p>' : '';
   }
 
   function voiceAvailable() {
-    return Boolean(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function');
+    return GameNarrator.available();
   }
 
   function speechStatus(text) {
@@ -99,57 +112,26 @@ const GameModule = (() => {
   }
 
   function stopSpeech() {
-    speechVersion += 1;
-    speechQueue = [];
-    if (voiceAvailable()) window.speechSynthesis.cancel();
+    GameNarrator.stop();
   }
 
-  function speak(texts) {
+  function speak(parts) {
     stopSpeech();
     if (!state || muted || !voiceAvailable()) return;
-    const version = speechVersion;
-    try {
-      const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find(item => /^pt[-_]BR$/i.test(item.lang)) || voices.find(item => /^pt\b/i.test(item.lang));
-      speechQueue = texts.map(text => {
-        const utterance = new window.SpeechSynthesisUtterance(plainText(text));
-        utterance.lang = 'pt-BR';
-        utterance.rate = 0.95;
-        if (voice) utterance.voice = voice;
-        return utterance;
-      });
-      const read = index => {
-        if (version !== speechVersion || !state) return;
-        if (index >= speechQueue.length) { speechQueue = []; speechStatus('Leitura concluída'); return; }
-        const utterance = speechQueue[index];
-        utterance.onend = () => read(index + 1);
-        utterance.onerror = event => {
-          if (version === speechVersion && !['canceled', 'interrupted'].includes(event.error)) {
-            speechQueue = [];
-            speechStatus('A voz não iniciou. Tente Ouvir novamente.');
-          }
-        };
-        speechStatus('Narrador lendo…');
-        window.speechSynthesis.speak(utterance);
-      };
-      read(0);
-    } catch {
-      speechStatus('Voz indisponível neste momento. Você pode continuar lendo.');
-    }
+    GameNarrator.play(parts, speechStatus);
   }
 
   function readQuestion() {
     if (!state || !['playing', 'feedback'].includes(state.phase)) return;
     const question = state.questions[state.index];
-    speak([`Questão ${state.index + 1} de ${ROUND_COUNT}. Valendo ${format(PRIZES[state.index])} pontos. ${question.q}`,
-      ...question.o.map((option, index) => `Alternativa ${LETTERS[index]}. ${option}`)]);
+    speak(GameNarrator.questionParts(question, state.index + 1, PRIZES[state.index], ROUND_COUNT));
   }
 
   function close() { stopSpeech(); state = null; }
 
   function voiceControls() {
     const available = voiceAvailable();
-    return `<div class="game-voice"><button class="game-listen" data-game-action="listen" ${!available || muted ? 'disabled' : ''}><span aria-hidden="true">◖))</span> Ouvir novamente</button><button class="game-sound" data-game-action="mute" aria-pressed="${muted}" ${available ? '' : 'disabled'}>${muted ? 'Ativar voz' : 'Silenciar voz'}</button><span id="gameVoiceStatus" role="status">${!available ? 'Este navegador não oferece narração. O game continua por texto.' : muted ? 'Narração desativada' : 'Voz do navegador · Português (Brasil)'}</span></div>`;
+    return `<div class="game-voice"><button class="game-listen" data-game-action="listen" ${!available || muted ? 'disabled' : ''}><span aria-hidden="true">◖))</span> Ouvir novamente</button><button class="game-sound" data-game-action="mute" aria-pressed="${muted}" ${available ? '' : 'disabled'}>${muted ? 'Ativar voz' : 'Silenciar voz'}</button><span id="gameVoiceStatus" role="status">${!available ? 'Este navegador não oferece narração. O game continua por texto.' : muted ? 'Narração desativada' : GameNarrator.defaultLabel()}</span></div>`;
   }
 
   function ladder() {
@@ -161,12 +143,12 @@ const GameModule = (() => {
     const intro = state.phase === 'intro';
     const finished = state.phase === 'finished';
     app.innerHTML = `<section class="game-module" aria-labelledby="gameTitle"><header class="game-header"><div><span class="game-eyebrow"><i></i> ITIL v5 · Game</span><h1 id="gameTitle">Desafio do <em>Milhão</em></h1></div><span class="game-edition">${ROUND_COUNT} perguntas <b>∞</b> conhecimento</span></header><div class="game-stage">${intro ? introMarkup() : finished ? resultMarkup() : questionMarkup()}${ladder()}</div>${intro || finished ? historyMarkup() : ''}<footer class="game-footer"><span>3 simulados. Uma nova combinação a cada partida.</span><button class="text-button" data-action="course-home">← Voltar ao ITIL v5</button></footer></section>`;
-    if (speechQueue.length && !muted) speechStatus('Narrador lendo…');
+    if (GameNarrator.isSpeaking() && !muted) speechStatus(GameNarrator.status());
     if (focus) document.querySelector(focus)?.focus?.({ preventScroll: true });
   }
 
   function introMarkup() {
-    return `<div class="game-intro"><div class="game-medallion" aria-hidden="true"><span>STUDY</span><strong>1<span>M</span></strong><small>DESAFIO ITIL</small></div><span class="game-eyebrow">Seu conhecimento entra em jogo</span><h2>Dezesseis perguntas.<br>Um milhão de <em>possibilidades.</em></h2><p>Entre no palco, ouça as alternativas e confirme sua resposta. Cada acerto leva você mais longe.</p><div class="game-rules"><span><b>01</b> Questões dos 3 simulados</span><span><b>02</b> Acertou? Suba na escala</span><span><b>03</b> Errou? Encerra com metade dos pontos acumulados</span></div><div class="game-start-row"><button class="primary game-start" data-game-action="start">Entrar no jogo <span aria-hidden="true">→</span></button><span>${voiceAvailable() ? 'Narração por voz incluída' : 'Jogue por texto · voz indisponível neste navegador'}</span></div><p id="gameSetupStatus" role="status"></p><small class="game-intro-note">Você também pode parar e guardar os pontos acumulados. Sem cronômetro: pense no seu ritmo.</small></div>`;
+    return `<div class="game-intro"><div class="game-medallion" aria-hidden="true"><span>STUDY</span><strong>1<span>M</span></strong><small>DESAFIO ITIL</small></div><span class="game-eyebrow">Seu conhecimento entra em jogo</span><h2>Dezesseis perguntas.<br>Um milhão de <em>possibilidades.</em></h2><p>Entre no palco, ouça as alternativas e confirme sua resposta. Cada acerto leva você mais longe.</p><div class="game-rules"><span><b>01</b> Questões dos 3 simulados</span><span><b>02</b> Acertou? Suba na escala</span><span><b>03</b> Errou? Encerra com metade dos pontos acumulados</span></div><div class="game-start-row"><button class="primary game-start" data-game-action="start">Entrar no jogo <span aria-hidden="true">→</span></button><span>${voiceAvailable() ? 'Narração por voz incluída' : 'Jogue por texto · voz indisponível neste navegador'}</span></div><p id="gameSetupStatus" role="status"></p><small class="game-intro-note">Você também pode parar e guardar os pontos acumulados. Sem cronômetro: pense no seu ritmo. As perguntas com maior taxa de erro no seu histórico ficam nas rodadas de maior valor. A dificuldade fica em avaliação até haver cinco respostas.</small></div>`;
   }
 
   function questionMarkup() {
@@ -174,16 +156,16 @@ const GameModule = (() => {
     const answered = state.phase === 'feedback';
     const previous = state.index ? PRIZES[state.index - 1] : 0;
     const correct = answered && state.selected === question.a;
-    return `<div class="game-play"><div class="game-round"><span>QUESTÃO <b>${String(state.index + 1).padStart(2, '0')}</b><small> / ${ROUND_COUNT}</small></span><span>Simulado ${question.bank + 1}</span></div><div class="game-question"><span class="game-eyebrow">Valendo ${format(PRIZES[state.index])} pontos</span><h2 id="gameQuestion" tabindex="-1">${escape(question.q)}</h2></div>${voiceControls()}<div class="game-options" role="group" aria-label="Alternativas da questão">${question.o.map((option, index) => {
+    return `<div class="game-play"><div class="game-round"><span>QUESTÃO <b>${String(state.index + 1).padStart(2, '0')}</b><small> / ${ROUND_COUNT}</small></span><span>Simulado ${question.bank + 1}</span></div>${difficultyMarkup(question)}<div class="game-question"><span class="game-eyebrow">Valendo ${format(PRIZES[state.index])} pontos</span><h2 id="gameQuestion" tabindex="-1">${escape(question.q)}</h2></div>${voiceControls()}<div class="game-options" role="group" aria-label="Alternativas da questão">${question.o.map((option, index) => {
       const letter = LETTERS[index];
       const status = answered ? letter === question.a ? 'is-correct' : letter === state.selected ? 'is-wrong' : '' : letter === state.selected ? 'is-selected' : '';
       return `<button id="gameOption${letter}" class="game-option ${status}" data-game-action="select" data-letter="${letter}" aria-pressed="${state.selected === letter}" ${answered ? 'disabled' : ''}><span class="game-letter">${letter}</span><span>${escape(option)}</span>${answered && letter === question.a ? '<b aria-label="Resposta correta">✓</b>' : answered && letter === state.selected ? '<b aria-label="Resposta incorreta">×</b>' : ''}</button>`;
-    }).join('')}</div>${answered ? `<div class="game-feedback ${correct ? 'is-correct' : 'is-wrong'}" role="status"><strong>${correct ? 'Resposta certa. Você está no caminho!' : `A resposta correta é ${question.a}.`}</strong><p>${escape(question.explanation)}</p></div>` : ''}<div class="game-action-row">${answered ? `<button class="primary" data-game-action="next">${!correct || state.index === ROUND_COUNT - 1 ? 'Ver resultado' : 'Próxima pergunta'} →</button>` : `<button class="primary" data-game-action="confirm" ${state.selected ? '' : 'disabled'}>Confirmar resposta</button><button class="game-stop" data-game-action="stop">Parar e guardar pontos</button>`}</div>${state.stopRequested ? `<div class="game-stop-confirm" role="group" aria-label="Confirmar encerramento"><p>Encerrar agora e guardar <strong>${format(previous)} pontos</strong>?</p><button class="primary" data-game-action="finish">Sim, encerrar</button><button class="ghost" data-game-action="continue">Continuar jogando</button></div>` : ''}<div class="game-stakes"><div><span>Se errar</span><strong>${format(Math.floor(previous / 2))}</strong></div><div><span>Se parar</span><strong>${format(previous)}</strong></div><div><span>Se acertar</span><strong>${format(PRIZES[state.index])}</strong></div></div></div>`;
+    }).join('')}</div>${answered ? `<div class="game-feedback ${correct ? 'is-correct' : 'is-wrong'}" role="status"><strong>${correct ? 'Resposta certa. Você está no caminho!' : `A resposta correta é ${question.a}.`}</strong><p>${escape(question.explanation)}</p></div>` : ''}${metricsWarning()}<div class="game-action-row">${answered ? `<button class="primary" data-game-action="next">${!correct || state.index === ROUND_COUNT - 1 ? 'Ver resultado' : 'Próxima pergunta'} →</button>` : `<button class="primary" data-game-action="confirm" ${state.selected ? '' : 'disabled'}>Confirmar resposta</button><button class="game-stop" data-game-action="stop">Parar e guardar pontos</button>`}</div>${state.stopRequested ? `<div class="game-stop-confirm" role="group" aria-label="Confirmar encerramento"><p>Encerrar agora e guardar <strong>${format(previous)} pontos</strong>?</p><button class="primary" data-game-action="finish">Sim, encerrar</button><button class="ghost" data-game-action="continue">Continuar jogando</button></div>` : ''}<div class="game-stakes"><div><span>Se errar</span><strong>${format(Math.floor(previous / 2))}</strong></div><div><span>Se parar</span><strong>${format(previous)}</strong></div><div><span>Se acertar</span><strong>${format(PRIZES[state.index])}</strong></div></div></div>`;
   }
 
   function resultMarkup() {
     const won = state.correct === ROUND_COUNT;
-    return `<div class="game-result"><div class="game-result-symbol" aria-hidden="true">${won ? '✦' : '◆'}</div><span class="game-eyebrow">${won ? 'Você chegou ao milhão' : state.reason === 'stopped' ? 'Pontos guardados' : 'Todo desafio ensina'}</span><h2 tabindex="-1" id="gameResultTitle">${won ? 'Um milhão.<br>De conhecimento.' : 'O aprendizado<br>continua.'}</h2><div class="game-final-score">${format(state.score)}<span>pontos nesta partida</span></div>${state.historySaved ? '' : '<p class="game-history-warning" role="status">Não foi possível salvar esta pontuação no histórico deste navegador.</p>'}<p>${state.correct} ${state.correct === 1 ? 'acerto' : 'acertos'} em ${state.answered} ${state.answered === 1 ? 'pergunta respondida' : 'perguntas respondidas'}. ${won ? 'Você acertou as 16 questões. Que tal uma nova combinação?' : 'Uma nova partida traz novas perguntas dos três simulados.'}</p><div class="game-action-row"><button class="primary game-start" data-game-action="start">Jogar novamente <span aria-hidden="true">↗</span></button><button class="ghost" data-action="course-home">Voltar ao curso</button></div></div>`;
+    return `<div class="game-result"><div class="game-result-symbol" aria-hidden="true">${won ? '✦' : '◆'}</div><span class="game-eyebrow">${won ? 'Você chegou ao milhão' : state.reason === 'stopped' ? 'Pontos guardados' : 'Todo desafio ensina'}</span><h2 tabindex="-1" id="gameResultTitle">${won ? 'Um milhão.<br>De conhecimento.' : 'O aprendizado<br>continua.'}</h2><div class="game-final-score">${format(state.score)}<span>pontos nesta partida</span></div>${state.historySaved ? '' : '<p class="game-history-warning" role="status">Não foi possível salvar esta pontuação no histórico deste navegador.</p>'}${metricsWarning()}<p>${state.correct} ${state.correct === 1 ? 'acerto' : 'acertos'} em ${state.answered} ${state.answered === 1 ? 'pergunta respondida' : 'perguntas respondidas'}. ${won ? 'Você acertou as 16 questões. Que tal uma nova combinação?' : 'Uma nova partida traz novas perguntas dos três simulados.'}</p><div class="game-action-row"><button class="primary game-start" data-game-action="start">Jogar novamente <span aria-hidden="true">↗</span></button><button class="ghost" data-action="course-home">Voltar ao curso</button></div></div>`;
   }
 
   function open() {
@@ -241,11 +223,13 @@ const GameModule = (() => {
         state.answered += 1;
         const question = state.questions[state.index];
         const correct = state.selected === question.a;
+        if (typeof QuestionMetrics !== 'undefined' && !QuestionMetrics.record({ questionId: question.id,
+          attemptId: state.attemptId, correct, source: 'game' })) state.metricsWriteFailed = true;
         if (correct) { state.correct += 1; state.score = PRIZES[state.index]; }
         else { state.score = Math.floor(state.score / 2); state.reason = 'wrong'; }
         if (!correct || state.correct === ROUND_COUNT) recordResult(correct ? 'won' : 'wrong');
         render('[data-game-action="next"]');
-        speak([correct ? 'Resposta certa!' : 'Resposta incorreta.', `A resposta correta é a alternativa ${question.a}. ${question.o[LETTERS.indexOf(question.a)]}. ${question.explanation}`]);
+        speak(GameNarrator.answerParts(question, correct));
       }
       if (action === 'stop' || action === 'continue') {
         state.stopRequested = action === 'stop';

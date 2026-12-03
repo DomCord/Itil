@@ -11,6 +11,8 @@ assert.ok(html.indexOf('game.js?') < html.indexOf('app.js?'));
 function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
   const nodes = new Map();
   const events = new Map();
+  const timers = new Map();
+  let timerId = 0;
   let allowed = true;
   let onSessionEnd;
   const node = selector => {
@@ -25,6 +27,8 @@ function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
     getVoices: () => [{ lang: 'en-US' }, { lang: 'pt-BR', name: 'Voz de teste' }],
     speak(utterance) { this.calls.push(utterance); } };
   const context = vm.createContext({ crypto: webcrypto, URL,
+    setTimeout(callback) { const id = ++timerId; timers.set(id, callback); return id; },
+    clearTimeout(id) { timers.delete(id); },
     document: { querySelector: node, documentElement: { style: {} } },
     window: { scrollY: 0, scrollTo() {}, addEventListener() {},
       ...(withVoice ? { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } } } : {}) },
@@ -32,10 +36,13 @@ function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
     AuthGate: { initialize(home, end) { onSessionEnd = end; }, isAuthenticated: () => allowed, canAccessCourse: () => allowed,
       progressKey: key => `study-user-${userId}:${key}` },
     SlidesModule: { total: 233 }, VideosModule: { total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 },
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }
+    localStorage: { get length() { return storage.size; }, key: index => [...storage.keys()][index] ?? null,
+      getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }
   });
   const run = code => vm.runInContext(code, context);
-  return { node, speech, run, context, storage, historyKey: `study-user-${userId}:study-itil-game-history-v1`,
+  return { node, speech, run, context, storage,
+    flushTimers() { const pending = [...timers.values()]; timers.clear(); pending.forEach(callback => callback()); },
+    historyKey: `study-user-${userId}:study-itil-game-history-v1`,
     history: () => JSON.parse(storage.get(`study-user-${userId}:study-itil-game-history-v1`) || '[]'),
     setAllowed: value => { allowed = value; }, endSession: () => onSessionEnd(),
     click(action, letter) {
@@ -46,7 +53,7 @@ function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
 const escape = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 async function load(withVoice = true, storage = new Map(), userId = 'qa-game') {
   const instance = client(withVoice, storage, userId);
-  for (const file of ['questions.js', 'explanations.js', 'simulado3.js', 'game.js', 'app.js']) instance.run(await read(file));
+  for (const file of ['questions.js', 'explanations.js', 'simulado3.js', 'question-metrics.js', 'game-narrator.js', 'game.js', 'app.js']) instance.run(await read(file));
   return instance;
 }
 const game = await load();
@@ -62,6 +69,7 @@ for (let attempt = 0; attempt < 30; attempt++) {
     questionsSeen.add(question.q);
     const originalQuestion = source[question.bank].questions.find(item => item.q === question.q);
     assert.equal(question.o['ABCD'.indexOf(question.a)], originalQuestion.o['ABCD'.indexOf(originalQuestion.a)]);
+    assert.deepEqual(question.o, question.optionOrder.map(index => originalQuestion.o[index]));
     assert.ok(question.explanation.length > 0);
   }
 }
@@ -97,9 +105,11 @@ const countAfterReplay = game.speech.calls.length;
 obsoleteUtterance.onend();
 assert.equal(game.speech.calls.length, countAfterReplay, 'A fila antiga deve ser cancelada ao repetir');
 const reading = [];
-for (let i = 0; i < 5; i++) { const utterance = game.speech.calls.at(-1); reading.push(utterance.text); utterance.onend(); }
+for (let i = 0; i < 11; i++) { const utterance = game.speech.calls.at(-1); reading.push(utterance.text); utterance.onend(); game.flushTimers(); }
 assert.ok(reading[0].startsWith('Questão 1 de 16.'));
-assert.deepEqual(reading.slice(1).map(text => text.slice(0, 14)), ['Alternativa A.', 'Alternativa B.', 'Alternativa C.', 'Alternativa D.']);
+assert.deepEqual([2, 4, 6, 8].map(index => reading[index]), ['Alternativa A', 'Alternativa B', 'Alternativa C', 'Alternativa D']);
+assert.equal(reading.at(-1), 'Qual é a sua resposta?');
+assert.equal(game.speech.calls.at(-1).rate, 1.12);
 game.click('confirm');
 assert.ok(!game.node('#app').innerHTML.includes('game-feedback'), 'Confirmar sem seleção não responde');
 for (let index = 0; index < 16; index++) {

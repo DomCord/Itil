@@ -193,10 +193,12 @@ function readPreviousLayout(simIndex, questions) {
   }
 }
 
-function buildQuizSession(simIndex, layout) {
+function buildQuizSession(simIndex, layout, attemptId) {
   const source = SIMULADOS[simIndex];
   return {
     title: source.title,
+    attemptId: typeof attemptId === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(attemptId)
+      ? attemptId : globalThis.crypto?.randomUUID?.() || `quiz-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     translatedQuestionIds: new Set(),
     layout,
     questions: layout.questionOrder.map(originalIndex => {
@@ -275,6 +277,8 @@ function saveProgress() {
   try {
     localStorage.setItem(userStorageKey(`${PROGRESS_KEY}${active}`), JSON.stringify({
       layout: activeQuiz.layout,
+      attemptId: activeQuiz.attemptId,
+      metricsWriteFailed: Boolean(activeQuiz.metricsWriteFailed),
       answers,
       selections,
       index,
@@ -507,7 +511,8 @@ function resumeQuiz(i) {
   active = i;
   activeCourse = courseFor(i);
   quizFinished = false;
-  activeQuiz = buildQuizSession(i, progress.layout);
+  activeQuiz = buildQuizSession(i, progress.layout, progress.attemptId);
+  activeQuiz.metricsWriteFailed = Boolean(progress.metricsWriteFailed);
   answers = progress.answers.slice();
   selections = progress.selections.slice();
   index = progress.index;
@@ -600,6 +605,10 @@ function optionsMarkup(q, chosen, selected) {
   }).join('')}</div>`;
 }
 
+function questionMetricsWarning() {
+  return activeQuiz?.metricsWriteFailed ? '<p class="history-save-warning" role="status">Algumas estatísticas de respostas não puderam ser salvas neste navegador.</p>' : '';
+}
+
 function renderQuestion(scrollToTop = false) {
   if (!activeQuiz || !requireCourse(activeCourse)) return;
   const previousScroll = window.scrollY;
@@ -611,7 +620,7 @@ function renderQuestion(scrollToTop = false) {
   const pct = answeredCount / s.questions.length * 100;
   const hint = questionType(q) === 'multi' ? `Selecione ${q.a.length} alternativas (${selected?.length || 0}/${q.a.length}).`
     : questionType(q) === 'yesno' ? 'Responda Sim ou Não em todas as afirmações.' : 'Selecione uma alternativa e clique em Responder.';
-  app.innerHTML = `<section class="quiz-shell"><div class="quiz-head"><div class="quiz-row"><div><span class="quiz-kicker">Simulado em andamento</span><h1>${escapeHTML(s.title)}</h1></div><span class="counter">${answeredCount} de ${s.questions.length} respondidas${isTenableCourse(activeCourse) ? ` · ${SIMULADOS[active].minutes} min de referência` : ''}</span></div><div class="track"><span></span></div></div><div class="quiz-layout">${navigator(s)}<div class="question-column"><article class="question-card"><span class="qtag">Questão ${String(index + 1).padStart(2, '0')}${q.topic ? ` · ${escapeHTML(q.topic)}` : ''}${isTenableCourse(q.course) ? ` · ${escapeHTML(q.id)}` : ''}</span><h2${isTenableCourse(q.course) ? ' lang="en"' : ''}>${richText(q.q)}</h2>${translationMarkup(q)}${q.code ? `<pre class="question-code"><code>${escapeHTML(q.code)}</code></pre>` : ''}<p class="question-hint">${hint}</p>${optionsMarkup(q, chosen, selected)}${feedback(q, chosen)}</article><div class="quiz-actions"><button class="ghost" data-action="prev" ${index === 0 ? 'disabled' : ''}>← Anterior</button>${hasAnswer(chosen) ? '<button class="primary" data-action="next">Próxima →</button>' : `<button class="primary" data-action="answer" ${selectionComplete(q, selected) ? '' : 'disabled'}>Responder</button>`}</div></div></div></section>`;
+  app.innerHTML = `<section class="quiz-shell"><div class="quiz-head"><div class="quiz-row"><div><span class="quiz-kicker">Simulado em andamento</span><h1>${escapeHTML(s.title)}</h1></div><span class="counter">${answeredCount} de ${s.questions.length} respondidas${isTenableCourse(activeCourse) ? ` · ${SIMULADOS[active].minutes} min de referência` : ''}</span></div><div class="track"><span></span></div></div><div class="quiz-layout">${navigator(s)}<div class="question-column"><article class="question-card"><span class="qtag">Questão ${String(index + 1).padStart(2, '0')}${q.topic ? ` · ${escapeHTML(q.topic)}` : ''}${isTenableCourse(q.course) ? ` · ${escapeHTML(q.id)}` : ''}</span><h2${isTenableCourse(q.course) ? ' lang="en"' : ''}>${richText(q.q)}</h2>${translationMarkup(q)}${q.code ? `<pre class="question-code"><code>${escapeHTML(q.code)}</code></pre>` : ''}<p class="question-hint">${hint}</p>${optionsMarkup(q, chosen, selected)}${feedback(q, chosen)}${questionMetricsWarning()}</article><div class="quiz-actions"><button class="ghost" data-action="prev" ${index === 0 ? 'disabled' : ''}>← Anterior</button>${hasAnswer(chosen) ? '<button class="primary" data-action="next">Próxima →</button>' : `<button class="primary" data-action="answer" ${selectionComplete(q, selected) ? '' : 'disabled'}>Responder</button>`}</div></div></div></section>`;
   document.querySelector('.track span').style.width = `${pct}%`;
   saveProgress();
   if (scrollToTop) {
@@ -654,6 +663,11 @@ function answer() {
   if (!activeQuiz || !requireCourse(activeCourse)) return;
   if (hasAnswer(answers[index]) || !selectionComplete(activeQuiz.questions[index], selections[index])) return;
   answers[index] = Array.isArray(selections[index]) ? selections[index].slice() : selections[index];
+  if (activeCourse === 'itil' && typeof QuestionMetrics !== 'undefined') {
+    const saved = QuestionMetrics.record({ questionId: activeQuiz.questions[index].id,
+      attemptId: activeQuiz.attemptId, correct: isCorrectAnswer(activeQuiz.questions[index], answers[index]), source: 'quiz' });
+    if (!saved) activeQuiz.metricsWriteFailed = true;
+  }
   renderQuestion(false);
 }
 
@@ -690,7 +704,7 @@ function result() {
     const topicCorrect = topicQuestions.filter(({ q, i }) => isCorrectAnswer(q, answers[i])).length;
     return `<tr><th scope="row">${escapeHTML(topic)}</th><td>${topicCorrect}/${topicQuestions.length}</td><td>${Math.round(topicCorrect / topicQuestions.length * 100)}%</td></tr>`;
   }).join('')}</tbody></table></div></section>` : '';
-  app.innerHTML = `<section class="result"><div class="result-top"><div class="score-ring"><strong>${pct}%</strong></div><span class="eyebrow">Resultado final · ${escapeHTML(activeQuiz.title)}</span><h1>${pass ? 'Parabéns, você atingiu a meta!' : 'Continue praticando — você está avançando.'}</h1><p>${correct} acertos de ${qs.length} questões • ${qs.length - correct} para revisar</p>${activeCourse === 'ai901' ? '<p class="target-note">Meta de estudo: 80%. Este percentual é uma referência de treino, não a pontuação oficial do exame.</p>' : ''}${activeQuiz.historySaved ? '' : '<p class="history-save-warning" role="status">Não foi possível salvar este resultado no histórico deste navegador.</p>'}<div class="result-actions"><button class="primary" data-action="restart">Refazer simulado</button><button class="ghost" data-action="course-home">Escolher outro</button></div></div>${topicSummary}<div class="review"><h2>Revisão comentada</h2>${qs.map((q, i) => {
+  app.innerHTML = `<section class="result"><div class="result-top"><div class="score-ring"><strong>${pct}%</strong></div><span class="eyebrow">Resultado final · ${escapeHTML(activeQuiz.title)}</span><h1>${pass ? 'Parabéns, você atingiu a meta!' : 'Continue praticando — você está avançando.'}</h1><p>${correct} acertos de ${qs.length} questões • ${qs.length - correct} para revisar</p>${activeCourse === 'ai901' ? '<p class="target-note">Meta de estudo: 80%. Este percentual é uma referência de treino, não a pontuação oficial do exame.</p>' : ''}${activeQuiz.historySaved ? '' : '<p class="history-save-warning" role="status">Não foi possível salvar este resultado no histórico deste navegador.</p>'}${questionMetricsWarning()}<div class="result-actions"><button class="primary" data-action="restart">Refazer simulado</button><button class="ghost" data-action="course-home">Escolher outro</button></div></div>${topicSummary}<div class="review"><h2>Revisão comentada</h2>${qs.map((q, i) => {
     const correct = isCorrectAnswer(q, answers[i]);
     return `<article class="review-item ${correct ? 'ok' : ''}"><strong>${i + 1}. ${correct ? 'Correta' : 'Incorreta'} — gabarito ${escapeHTML(answerLabel(q, q.a))}</strong><p>${richText(q.q)}</p>${q.code ? `<pre class="question-code"><code>${escapeHTML(q.code)}</code></pre>` : ''}${alternativeAnalysis(q, answers[i])}${sourcesMarkup(q)}${correct ? '' : `<small>Sua resposta: ${escapeHTML(answerLabel(q, answers[i]))}</small>`}</article>`;
   }).join('')}</div></section>`;

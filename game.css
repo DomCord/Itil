@@ -42,6 +42,8 @@
 .game-round { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; letter-spacing: .04em; margin-bottom: 20px; }
 .game-round b { margin-left: 9px; color: var(--ink); font-size: 20px; }
 .game-round small { font-size: 12px; }
+.game-difficulty { margin: -7px 0 18px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+.game-history-warning { color: var(--danger); font-size: 12px; line-height: 1.7; }
 .game-question { border: 1px solid #c7ff2f4a; border-radius: 14px 30px 14px 14px; padding: 24px 26px; background: linear-gradient(125deg, #35471f, #182311 70%); box-shadow: inset 3px 0 0 #c7ff2f; }
 .game-question .game-eyebrow { font-size: 10px; margin-bottom: 14px; }
 .game-question h2 { margin: 0; color: #f6fbe9; font-size: clamp(18px, 2vw, 23px); line-height: 1.5; letter-spacing: -.025em; overflow-wrap: anywhere; }
