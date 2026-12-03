@@ -353,8 +353,13 @@ function optionExplanation(q, option, letter) {
   return `“${option}” não se aplica às condições do enunciado e confunde o foco do conceito avaliado. A referência correta é “${correctOption}”: ${correctExplanation(q, correctOption)}`;
 }
 
+function closeGame() {
+  if (typeof GameModule !== 'undefined') GameModule.close();
+}
+
 function home() {
   if (!AuthGate.isAuthenticated()) return;
+  closeGame();
   saveProgress();
   activeCourse = null;
   active = null;
@@ -384,6 +389,7 @@ function home() {
 function courseHome(course = activeCourse) {
   if (!COURSES[course]) return home();
   if (!requireCourse(course)) return;
+  closeGame();
   saveProgress();
   activeCourse = course;
   active = null;
@@ -423,6 +429,11 @@ function courseHome(course = activeCourse) {
         <h3>Slide</h3>
         <div class="meta"><span>${SlidesModule.total} slides</span></div>
         <span class="start">Abrir módulo</span>
+      </button>` : ''}
+      ${isITIL ? `<button class="sim-card game-menu-card" data-action="game">
+        <h3>Game</h3>
+        <div class="meta"><span>16 questões</span><span>Com narração</span></div>
+        <span class="start">Jogar o Desafio do Milhão →</span>
       </button>` : ''}
       ${isITIL || isTenable ? `<button class="sim-card video-menu-card" data-action="videos">
         <h3>Vídeos</h3>
@@ -695,6 +706,11 @@ app.addEventListener('click', event => {
     course: () => courseHome(control.dataset.course),
     'course-home': () => courseHome(),
     start: () => start(Number(control.dataset.index)),
+    game: () => {
+      if (activeCourse !== 'itil' || !requireCourse('itil')) return;
+      saveProgress(); active = null; activeQuiz = null;
+      showCourseNavigation(); GameModule.open();
+    },
     slides: () => { if (activeCourse === 'itil' || activeCourse === 'tenable') { showCourseNavigation(); SlidesModule.open(activeCourse === 'tenable' ? { title: 'Tenable Vulnerability Management', decks: TenableStudy.decks } : undefined); } },
     'tenable-material': () => { if (activeCourse === 'tenable') { showCourseNavigation(); tenableMaterials(); } },
     videos: () => { if (activeCourse === 'itil' || activeCourse === 'tenable') { showCourseNavigation(); VideosModule.open(activeCourse); } },
@@ -716,7 +732,7 @@ app.addEventListener('click', event => {
 
 homeBtn.addEventListener('click', () => {
   if (!AuthGate.isAuthenticated()) return;
-  if (active !== null || app.querySelector('.slides-module, .videos-module, .tenable-materials')) courseHome();
+  if (active !== null || app.querySelector('.slides-module, .videos-module, .tenable-materials, .game-module')) courseHome();
   else home();
 });
 coursesBtn.addEventListener('click', () => { if (AuthGate.isAuthenticated()) home(); });
@@ -725,6 +741,7 @@ document.querySelector('.brand').addEventListener('click', event => {
   if (AuthGate.isAuthenticated()) home();
 });
 document.querySelector('#logoutBtn').addEventListener('click', () => {
+  closeGame();
   saveProgress();
   active = null;
   activeQuiz = null;
@@ -732,9 +749,10 @@ document.querySelector('#logoutBtn').addEventListener('click', () => {
 });
 document.querySelector('#adminBtn').addEventListener('click', () => {
   if (!AuthGate.isAdministrator?.()) return;
+  closeGame();
   saveProgress();
   active = null; activeQuiz = null; activeCourse = null;
   AdminModule.open();
 });
 window.addEventListener('pagehide', saveProgress);
-AuthGate.initialize(home, () => { active = null; activeQuiz = null; activeCourse = null; });
+AuthGate.initialize(home, () => { closeGame(); active = null; activeQuiz = null; activeCourse = null; });

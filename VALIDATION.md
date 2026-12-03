@@ -1,5 +1,11 @@
 # Validação — ITIL v5 e AI-901
 
+## Game ITIL v5 — 03/12/2026
+
+As 12 suítes automatizadas passaram. `tests/game.test.mjs` cobre a exclusividade do menu ITIL, dezesseis perguntas dos três simulados na proporção 6/5/5, ausência de enunciados repetidos, preservação dos bancos e dos gabaritos após embaralhamento, vitória com dezesseis acertos e conferência dos 16 valores da escala, erro, confirmação de parada e rejeição de resposta sem seleção ou duplicada. A voz é testada com um sintetizador controlado: sequência de pergunta e quatro alternativas, escolha de português do Brasil, repetição, cancelamento de callbacks antigos ao sair e funcionamento por texto sem suporte a voz. A saída por navegação e encerramento da sessão também é coberta.
+
+A interface foi inspecionada no navegador em larguras de 494 e 1280 px, sem transbordamento horizontal. Foram acionados o menu, o início da partida, Ouvir novamente, seleção, confirmação, correção, próxima pergunta e silenciamento/reativação. O navegador exibiu o estado de narração; a qualidade e a disponibilidade da voz continuam dependentes do sistema do visitante. As capturas estão em `.qa/game-mobile.png` e `.qa/game-desktop.png`, fora do Git. O servidor local respondeu HTTP 200 para o site, `game.js` e `game.css`.
+
 ## Usuário Hugo e limpeza dos vídeos locais — 11/11/2026
 
 As 11 suítes de teste passaram. `tests/hugo.test.mjs` verifica o login solicitado, perfil Usuário, acesso a Tenable VM e Security Center, ausência de administração, separação do progresso e inclusão única em navegadores existentes. Também cobre preservação de cadastros preexistentes, sessões e auditoria, além de respeito a alterações e remoções posteriores. Os originais dos vídeos no OneDrive foram preservados; os trechos e o vínculo local foram removidos, mantendo os quatro players incorporados.
