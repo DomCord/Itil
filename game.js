@@ -3,6 +3,9 @@ const GameModule = (() => {
   const PRIZES = [1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 300000, 400000, 500000, 1000000];
   const ROUND_COUNT = PRIZES.length;
   const QUESTIONS_PER_BANK = Math.floor(ROUND_COUNT / 3);
+  const HISTORY_KEY = 'study-itil-game-history-v1';
+  const historyKey = () => AuthGate.progressKey?.(HISTORY_KEY) ?? `${HISTORY_KEY}:${AuthGate.currentUser?.()?.id || 'guest'}`;
+  const historyDate = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
   const LETTERS = 'ABCD';
   const format = value => value.toLocaleString('pt-BR');
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -12,6 +15,45 @@ const GameModule = (() => {
   let speechVersion = 0;
   let speechQueue = [];
   let muted = false;
+  let historyLimit = 10;
+
+  function readHistory(key = historyKey()) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === null) return [];
+      const entries = JSON.parse(saved);
+      if (!Array.isArray(entries)) return null;
+      return entries.filter(entry => entry && typeof entry.id === 'string'
+        && typeof entry.completedAt === 'string' && Number.isFinite(Date.parse(entry.completedAt))
+        && Number.isInteger(entry.score) && entry.score >= 0 && entry.score <= PRIZES.at(-1)
+        && Number.isInteger(entry.correct) && entry.correct >= 0 && entry.correct <= ROUND_COUNT
+        && Number.isInteger(entry.answered) && entry.answered >= entry.correct && entry.answered <= ROUND_COUNT
+        && ['won', 'wrong', 'stopped'].includes(entry.reason))
+        .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+    } catch { return null; }
+  }
+
+  function recordResult(reason) {
+    if (state.historySaved) return;
+    state.reason = reason;
+    const entries = readHistory(state.historyKey);
+    if (entries === null) return;
+    if (entries.some(entry => entry.id === state.attemptId)) { state.historySaved = true; return; }
+    const entry = { id: state.attemptId, completedAt: new Date().toISOString(), score: state.score,
+      correct: state.correct, answered: state.answered, reason };
+    try {
+      localStorage.setItem(state.historyKey, JSON.stringify([entry, ...entries]));
+      state.historySaved = true;
+    } catch { /* A falha de persistência não interrompe a partida. */ }
+  }
+
+  function historyMarkup() {
+    const entries = readHistory();
+    const heading = '<h2 id="gameHistoryTitle" tabindex="-1">Histórico de pontuações</h2>';
+    if (entries === null) return `<section class="game-history" aria-labelledby="gameHistoryTitle">${heading}<p role="status">Não foi possível carregar o histórico deste navegador. Seus dados não foram substituídos.</p></section>`;
+    const reasons = { won: 'Chegou ao milhão', wrong: 'Partida encerrada após erro', stopped: 'Pontos guardados' };
+    return `<section class="game-history" aria-labelledby="gameHistoryTitle"><div class="game-history-head"><div><span class="game-eyebrow">Sua trajetória no game</span>${heading}</div>${entries.length ? `<span class="game-history-best">Melhor pontuação <strong>${format(entries.reduce((best, entry) => Math.max(best, entry.score), 0))}</strong></span>` : ''}</div><p>Data e hora de Brasília · Resultados salvos neste navegador para sua conta.</p>${entries.length ? `<ol class="game-history-list" aria-label="Partidas da mais recente para a mais antiga">${entries.slice(0, historyLimit).map(entry => `<li><div><time datetime="${escape(entry.completedAt)}">${historyDate.format(new Date(entry.completedAt))}</time><span>${reasons[entry.reason]} · ${entry.correct} ${entry.correct === 1 ? 'acerto' : 'acertos'}</span></div><strong>${format(entry.score)}<small>pontos</small></strong></li>`).join('')}</ol>${entries.length > historyLimit ? `<button class="ghost" data-game-action="history-more">Mostrar mais partidas (${entries.length - historyLimit})</button>` : ''}` : '<div class="game-history-empty">Seu histórico começa na próxima partida concluída. Você também pode parar e guardar os pontos.</div>'}</section>`;
+  }
 
   function shuffled(values) {
     const copy = values.slice();
@@ -118,7 +160,7 @@ const GameModule = (() => {
     const app = document.querySelector('#app');
     const intro = state.phase === 'intro';
     const finished = state.phase === 'finished';
-    app.innerHTML = `<section class="game-module" aria-labelledby="gameTitle"><header class="game-header"><div><span class="game-eyebrow"><i></i> ITIL v5 · Game</span><h1 id="gameTitle">Desafio do <em>Milhão</em></h1></div><span class="game-edition">${ROUND_COUNT} perguntas <b>∞</b> conhecimento</span></header><div class="game-stage">${intro ? introMarkup() : finished ? resultMarkup() : questionMarkup()}${ladder()}</div><footer class="game-footer"><span>3 simulados. Uma nova combinação a cada partida.</span><button class="text-button" data-action="course-home">← Voltar ao ITIL v5</button></footer></section>`;
+    app.innerHTML = `<section class="game-module" aria-labelledby="gameTitle"><header class="game-header"><div><span class="game-eyebrow"><i></i> ITIL v5 · Game</span><h1 id="gameTitle">Desafio do <em>Milhão</em></h1></div><span class="game-edition">${ROUND_COUNT} perguntas <b>∞</b> conhecimento</span></header><div class="game-stage">${intro ? introMarkup() : finished ? resultMarkup() : questionMarkup()}${ladder()}</div>${intro || finished ? historyMarkup() : ''}<footer class="game-footer"><span>3 simulados. Uma nova combinação a cada partida.</span><button class="text-button" data-action="course-home">← Voltar ao ITIL v5</button></footer></section>`;
     if (speechQueue.length && !muted) speechStatus('Narrador lendo…');
     if (focus) document.querySelector(focus)?.focus?.({ preventScroll: true });
   }
@@ -141,12 +183,13 @@ const GameModule = (() => {
 
   function resultMarkup() {
     const won = state.correct === ROUND_COUNT;
-    return `<div class="game-result"><div class="game-result-symbol" aria-hidden="true">${won ? '✦' : '◆'}</div><span class="game-eyebrow">${won ? 'Você chegou ao milhão' : state.reason === 'stopped' ? 'Pontos guardados' : 'Todo desafio ensina'}</span><h2 tabindex="-1" id="gameResultTitle">${won ? 'Um milhão.<br>De conhecimento.' : 'O aprendizado<br>continua.'}</h2><div class="game-final-score">${format(state.score)}<span>pontos nesta partida</span></div><p>${state.correct} ${state.correct === 1 ? 'acerto' : 'acertos'} em ${state.answered} ${state.answered === 1 ? 'pergunta respondida' : 'perguntas respondidas'}. ${won ? 'Você acertou as 16 questões. Que tal uma nova combinação?' : 'Uma nova partida traz novas perguntas dos três simulados.'}</p><div class="game-action-row"><button class="primary game-start" data-game-action="start">Jogar novamente <span aria-hidden="true">↗</span></button><button class="ghost" data-action="course-home">Voltar ao curso</button></div></div>`;
+    return `<div class="game-result"><div class="game-result-symbol" aria-hidden="true">${won ? '✦' : '◆'}</div><span class="game-eyebrow">${won ? 'Você chegou ao milhão' : state.reason === 'stopped' ? 'Pontos guardados' : 'Todo desafio ensina'}</span><h2 tabindex="-1" id="gameResultTitle">${won ? 'Um milhão.<br>De conhecimento.' : 'O aprendizado<br>continua.'}</h2><div class="game-final-score">${format(state.score)}<span>pontos nesta partida</span></div>${state.historySaved ? '' : '<p class="game-history-warning" role="status">Não foi possível salvar esta pontuação no histórico deste navegador.</p>'}<p>${state.correct} ${state.correct === 1 ? 'acerto' : 'acertos'} em ${state.answered} ${state.answered === 1 ? 'pergunta respondida' : 'perguntas respondidas'}. ${won ? 'Você acertou as 16 questões. Que tal uma nova combinação?' : 'Uma nova partida traz novas perguntas dos três simulados.'}</p><div class="game-action-row"><button class="primary game-start" data-game-action="start">Jogar novamente <span aria-hidden="true">↗</span></button><button class="ghost" data-action="course-home">Voltar ao curso</button></div></div>`;
   }
 
   function open() {
     if (!canPlay()) return;
     close();
+    historyLimit = 10;
     state = { phase: 'intro', index: 0, correct: 0 };
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -156,7 +199,8 @@ const GameModule = (() => {
     try {
       const questions = createQuestions();
       stopSpeech();
-      state = { phase: 'playing', questions, index: 0, correct: 0, selected: null, answered: 0, score: 0, stopRequested: false };
+      state = { phase: 'playing', questions, index: 0, correct: 0, selected: null, answered: 0, score: 0, stopRequested: false,
+        attemptId: crypto.randomUUID(), historyKey: historyKey(), historySaved: false };
       render('#gameQuestion');
       readQuestion();
     } catch (error) {
@@ -171,6 +215,11 @@ const GameModule = (() => {
     // Authentication callbacks can close the game while checking permissions.
     if (!state) return;
     const action = button.dataset.gameAction;
+    if (action === 'history-more' && ['intro', 'finished'].includes(state.phase)) {
+      historyLimit += 10;
+      render('#gameHistoryTitle');
+      return;
+    }
     if (action === 'start') return start();
     if (action === 'listen') return readQuestion();
     if (action === 'mute') {
@@ -194,6 +243,7 @@ const GameModule = (() => {
         const correct = state.selected === question.a;
         if (correct) { state.correct += 1; state.score = PRIZES[state.index]; }
         else { state.score = Math.floor(state.score / 2); state.reason = 'wrong'; }
+        if (!correct || state.correct === ROUND_COUNT) recordResult(correct ? 'won' : 'wrong');
         render('[data-game-action="next"]');
         speak([correct ? 'Resposta certa!' : 'Resposta incorreta.', `A resposta correta é a alternativa ${question.a}. ${question.o[LETTERS.indexOf(question.a)]}. ${question.explanation}`]);
       }
@@ -203,7 +253,7 @@ const GameModule = (() => {
       }
       if (action === 'finish' && state.stopRequested) {
         stopSpeech();
-        state.reason = 'stopped';
+        recordResult('stopped');
         state.phase = 'finished';
         render('#gameResultTitle');
       }

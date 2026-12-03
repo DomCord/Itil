@@ -2,6 +2,8 @@
 
 ## Game ITIL v5 — 03/12/2026
 
+O teste do Game também cobre o histórico de pontuações: vitória, erro e parada confirmada; registro imediato e único; pontuação zero; datas no horário de Brasília; ordenação; persistência após recarga; isolamento por usuário; paginação; ausência de registros para partidas abandonadas; dados inválidos e falhas de gravação sem interromper o resultado.
+
 As 12 suítes automatizadas passaram. `tests/game.test.mjs` cobre a exclusividade do menu ITIL, dezesseis perguntas dos três simulados na proporção 6/5/5, ausência de enunciados repetidos, preservação dos bancos e dos gabaritos após embaralhamento, vitória com dezesseis acertos e conferência dos 16 valores da escala, erro, confirmação de parada e rejeição de resposta sem seleção ou duplicada. A voz é testada com um sintetizador controlado: sequência de pergunta e quatro alternativas, escolha de português do Brasil, repetição, cancelamento de callbacks antigos ao sair e funcionamento por texto sem suporte a voz. A saída por navegação e encerramento da sessão também é coberta.
 
 A interface foi inspecionada no navegador em larguras de 494 e 1280 px, sem transbordamento horizontal. Foram acionados o menu, o início da partida, Ouvir novamente, seleção, confirmação, correção, próxima pergunta e silenciamento/reativação. O navegador exibiu o estado de narração; a qualidade e a disponibilidade da voz continuam dependentes do sistema do visitante. As capturas estão em `.qa/game-mobile.png` e `.qa/game-desktop.png`, fora do Git. O servidor local respondeu HTTP 200 para o site, `game.js` e `game.css`.

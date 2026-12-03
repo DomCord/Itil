@@ -8,7 +8,7 @@ const read = file => readFile(new URL(file, root), 'utf8');
 const html = await read('index.html');
 assert.ok(html.includes('game.css'));
 assert.ok(html.indexOf('game.js?') < html.indexOf('app.js?'));
-function client(withVoice = true) {
+function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
   const nodes = new Map();
   const events = new Map();
   let allowed = true;
@@ -29,20 +29,23 @@ function client(withVoice = true) {
     window: { scrollY: 0, scrollTo() {}, addEventListener() {},
       ...(withVoice ? { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } } } : {}) },
     requestAnimationFrame: fn => fn(),
-    AuthGate: { initialize(home, end) { onSessionEnd = end; }, isAuthenticated: () => allowed, canAccessCourse: () => allowed },
+    AuthGate: { initialize(home, end) { onSessionEnd = end; }, isAuthenticated: () => allowed, canAccessCourse: () => allowed,
+      progressKey: key => `study-user-${userId}:${key}` },
     SlidesModule: { total: 233 }, VideosModule: { total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 },
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} }
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }
   });
   const run = code => vm.runInContext(code, context);
-  return { node, speech, run, context, setAllowed: value => { allowed = value; }, endSession: () => onSessionEnd(),
+  return { node, speech, run, context, storage, historyKey: `study-user-${userId}:study-itil-game-history-v1`,
+    history: () => JSON.parse(storage.get(`study-user-${userId}:study-itil-game-history-v1`) || '[]'),
+    setAllowed: value => { allowed = value; }, endSession: () => onSessionEnd(),
     click(action, letter) {
       const button = { disabled: false, dataset: { gameAction: action, letter } };
       for (const listener of events.get('#app:click') || []) listener({ target: { closest: selector => selector === '[data-game-action]' ? button : null } });
     } };
 }
 const escape = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-async function load(withVoice = true) {
-  const instance = client(withVoice);
+async function load(withVoice = true, storage = new Map(), userId = 'qa-game') {
+  const instance = client(withVoice, storage, userId);
   for (const file of ['questions.js', 'explanations.js', 'simulado3.js', 'game.js', 'app.js']) instance.run(await read(file));
   return instance;
 }
@@ -79,6 +82,8 @@ const correctLetter = instance => {
   return choices.find(([, , option]) => option === correct)[1];
 };
 game.run('GameModule.open()');
+assert.ok(game.node('#app').innerHTML.includes('Histórico de pontuações'));
+assert.ok(game.node('#app').innerHTML.includes('Seu histórico começa na próxima partida concluída'));
 game.click('start');
 const expectedPrizes = [1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000, 100000, 200000, 300000, 400000, 500000, 1000000];
 const ladder = game.node('#app').innerHTML.match(/<ol reversed>([\s\S]*?)<\/ol>/)[1];
@@ -104,6 +109,7 @@ for (let index = 0; index < 16; index++) {
   game.click('select', letter);
   game.click('confirm');
   assert.ok(game.node('#app').innerHTML.includes('Resposta certa.'));
+  assert.equal(game.history().length, index === 15 ? 1 : 0, 'A vitória é salva no 16º acerto, antes de abrir o resultado');
   const answered = game.node('#app').innerHTML;
   game.click('confirm');
   assert.equal(game.node('#app').innerHTML, answered, 'Duplo clique não pode somar pontos novamente');
@@ -113,17 +119,31 @@ for (let index = 0; index < 16; index++) {
 assert.ok(game.node('#app').innerHTML.includes('Você chegou ao milhão'));
 assert.ok(game.node('#app').innerHTML.includes('16 acertos em 16 perguntas respondidas'));
 assert.ok(game.node('#app').innerHTML.includes('1.000.000'));
+assert.equal(game.history().length, 1);
+assert.equal(game.history()[0].score, 1000000);
+assert.equal(game.history()[0].reason, 'won');
+assert.equal(game.history()[0].correct, 16);
+assert.equal(game.history()[0].answered, 16);
+assert.ok(Number.isFinite(Date.parse(game.history()[0].completedAt)));
+game.click('next');
+assert.equal(game.history().length, 1, 'Reabrir o resultado não pode duplicar a pontuação');
 game.click('start');
 game.click('select', correctLetter(game)); game.click('confirm'); game.click('next');
 game.click('select', 'ABCD'.split('').find(letter => letter !== correctLetter(game)));
 game.click('confirm'); game.click('next');
 assert.ok(game.node('#app').innerHTML.includes('500<span>pontos nesta partida'));
+assert.equal(game.history().length, 2);
+assert.equal(game.history()[0].score, 500);
+assert.equal(game.history()[0].reason, 'wrong');
 game.click('start'); game.click('select', correctLetter(game)); game.click('confirm'); game.click('next');
 game.click('stop'); game.click('continue');
 assert.ok(!game.node('#app').innerHTML.includes('Confirmar encerramento'));
 game.click('stop'); game.click('finish');
 assert.ok(game.node('#app').innerHTML.includes('Pontos guardados'));
 assert.ok(game.node('#app').innerHTML.includes('1.000<span>pontos nesta partida'));
+assert.equal(game.history().length, 3);
+assert.equal(game.history()[0].reason, 'stopped');
+assert.equal(game.history()[0].score, 1000);
 game.click('start');
 const speaking = game.speech.calls.at(-1);
 game.run('courseHome("itil")');
@@ -138,9 +158,49 @@ assert.equal(game.node('#app').innerHTML, afterLogout);
 game.setAllowed(false);
 game.run('GameModule.open()');
 assert.equal(game.node('#app').innerHTML, afterLogout, 'Sem ITIL não pode abrir o game');
+assert.equal(game.history().length, 3, 'Abandonar a partida ou encerrar a sessão não registra resultado');
+const reloaded = await load(false, game.storage);
+reloaded.run('GameModule.open()');
+assert.equal(reloaded.history().length, 3);
+assert.ok(reloaded.node('#app').innerHTML.includes('1.000.000'));
+assert.ok(reloaded.node('#app').innerHTML.includes('500<small>pontos'));
+const anotherUser = await load(false, game.storage, 'outro-usuario');
+anotherUser.run('GameModule.open()');
+assert.ok(anotherUser.node('#app').innerHTML.includes('Seu histórico começa na próxima partida concluída'));
+anotherUser.click('start'); anotherUser.click('stop'); anotherUser.click('finish');
+assert.equal(anotherUser.history().length, 1);
+assert.equal(anotherUser.history()[0].score, 0, 'Parar antes de responder registra zero pontos');
+assert.equal(game.history().length, 3, 'O resultado de outra conta não pode alterar o histórico anterior');
+
+const many = await load(false);
+const entries = Array.from({ length: 15 }, (_, index) => ({ id: `attempt-${index}`,
+  completedAt: new Date(Date.UTC(2026, 11, 3, 15, 20 + index)).toISOString(), score: 1000,
+  correct: 1, answered: 1, reason: 'stopped' }));
+many.storage.set(many.historyKey, JSON.stringify([...entries, { score: -1 }]));
+many.run('GameModule.open()');
+assert.equal((many.node('#app').innerHTML.match(/<time /g) || []).length, 10);
+assert.ok(many.node('#app').innerHTML.includes('Mostrar mais partidas (5)'));
+assert.ok(many.node('#app').innerHTML.includes('03/12/2026, 12:34'), 'A data deve ser exibida no horário de Brasília');
+assert.ok(many.node('#app').innerHTML.indexOf(entries[14].completedAt) < many.node('#app').innerHTML.indexOf(entries[13].completedAt), 'As mais recentes aparecem primeiro');
+many.click('history-more');
+assert.equal((many.node('#app').innerHTML.match(/<time /g) || []).length, 15);
+
+const corrupted = await load(false);
+corrupted.storage.set(corrupted.historyKey, '{json inválido');
+corrupted.run('GameModule.open()');
+assert.ok(corrupted.node('#app').innerHTML.includes('Não foi possível carregar o histórico'));
+corrupted.click('start'); corrupted.click('stop'); corrupted.click('finish');
+assert.equal(corrupted.storage.get(corrupted.historyKey), '{json inválido', 'Dados ilegíveis não podem ser sobrescritos');
+assert.ok(corrupted.node('#app').innerHTML.includes('Não foi possível salvar esta pontuação'));
+const full = await load(false);
+full.run('GameModule.open()'); full.click('start');
+full.context.localStorage.setItem = () => { throw new Error('Quota excedida'); };
+full.click('stop'); full.click('finish');
+assert.ok(full.node('#app').innerHTML.includes('Não foi possível salvar esta pontuação'));
+assert.ok(full.node('#app').innerHTML.includes('Pontos guardados'), 'Uma falha de armazenamento não impede o resultado');
 const textOnly = await load(false);
 textOnly.run('GameModule.open()'); textOnly.click('start');
 assert.ok(textOnly.node('#app').innerHTML.includes('Este navegador não oferece narração'));
 textOnly.click('select', correctLetter(textOnly)); textOnly.click('confirm');
 assert.ok(textOnly.node('#app').innerHTML.includes('Resposta certa.'));
-console.log('Aprovado: game exclusivo ITIL, 16 perguntas dos 3 simulados, sorteio/gabaritos, milhão, erro, parada, voz/repetição/cancelamento, permissões e ausência de voz.');
+console.log('Aprovado: game ITIL com 16 perguntas, pontuação/voz, histórico de vitória/erro/parada, datas Brasília, recarga, isolamento por usuário, sem duplicação, paginação e falhas de armazenamento.');

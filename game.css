@@ -87,6 +87,22 @@
 .game-final-score > span { display: block; font: 400 12px 'DM Sans', sans-serif; color: var(--muted); letter-spacing: 0; margin-top: 9px; }
 .game-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 2px; }
 .game-footer > span { color: var(--muted); font-size: 11px; }
+.game-history { margin-top: 30px; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: #101710; }
+.game-history-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.game-history h2 { margin: 8px 0 0; font-size: clamp(20px, 2.5vw, 26px); letter-spacing: -.025em; }
+.game-history > p { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 13px 0 22px; }
+.game-history-best { display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 11px; text-align: right; }
+.game-history-best strong { color: var(--teal); font-size: 24px; font-variant-numeric: tabular-nums; }
+.game-history-list { list-style: none; margin: 0; padding: 0; }
+.game-history-list li { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+.game-history-list li > div { display: grid; gap: 7px; min-width: 0; }
+.game-history-list time { color: var(--ink); font-size: 14px; font-weight: 600; }
+.game-history-list li > div > span { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.game-history-list li > strong { display: grid; gap: 5px; color: var(--teal); text-align: right; font-size: 23px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.game-history-list small { color: var(--muted); font-size: 10px; font-weight: 400; }
+.game-history > button { margin-top: 16px; }
+.game-history-empty { padding: 23px 0 5px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.7; }
+.game-result > .game-history-warning { color: var(--danger); }
 @media (max-width: 900px) {
   .game-stage { grid-template-columns: minmax(0, 1fr) 190px; }
   .game-intro, .game-play, .game-result { padding: 26px; }
@@ -117,6 +133,11 @@
   .game-footer { align-items: start; flex-direction: column; gap: 8px; }
   .game-result { min-height: 490px; }
   .game-start-row { gap: 13px; }
+  .game-history { margin-top: 22px; padding: 23px 18px; }
+  .game-history-head { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .game-history-best { text-align: left; }
+  .game-history-list li { gap: 12px; }
+  .game-history-list li > strong { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-module *, .game-menu-card { transition: none !important; scroll-behavior: auto !important; }
