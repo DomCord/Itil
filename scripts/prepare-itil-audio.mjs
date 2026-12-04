@@ -14,14 +14,14 @@ const prizes = [1000, 2000, 3000, 4000, 5000, 10000, 20000, 30000, 40000, 50000,
 const text = value => String(value).replace(/`/g, '').replace(/\s+/g, ' ').trim();
 const xml = value => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]));
 const jobs = new Map();
-const manifest = { version: 1, voice: 'Microsoft Daniel', language: 'pt-BR', rate: 1.12, alternativePauseMs: 550,
+const manifest = { version: 1, voice: 'Microsoft Daniel', language: 'pt-BR', rate: 1.12, alternativePauseMs: 300,
   basePath: 'assets/audio/itil/', rounds: [], letters: {}, cues: {}, questions: {}, clips: {} };
 
 function clip(value, letter = '') {
   const spoken = text(value);
   const aliases = { A: 'á', B: 'bê', C: 'cê', D: 'dê' };
   const body = letter
-    ? `Alternativa <sub alias="${aliases[letter]}">${letter}</sub><break time="550ms"/>`
+    ? `Alternativa <sub alias="${aliases[letter]}">${letter}</sub><break time="${manifest.alternativePauseMs}ms"/>`
     : `${xml(spoken)}<break time="300ms"/>`;
   const ssml = `<speak version="1.0" xml:lang="pt-BR" xmlns="http://www.w3.org/2001/10/synthesis"><voice name="Microsoft Daniel"><prosody rate="+12%"><s>${body}</s></prosody></voice></speak>`;
   const file = `${createHash('sha256').update(ssml).digest('hex')}.mp3`;

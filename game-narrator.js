@@ -1,6 +1,7 @@
 /* Narração do Game: MP3 locais e leitura pelo navegador quando necessário. */
 const GameNarrator = (() => {
   const LETTERS = 'ABCD';
+  const ALTERNATIVE_PAUSE_MS = 300;
   const plain = value => String(value).replace(/`/g, '').replace(/\s+/g, ' ').trim();
   const manifest = () => typeof ITIL_GAME_AUDIO !== 'undefined' ? ITIL_GAME_AUDIO : null;
   const hasAudio = () => typeof window.Audio === 'function' && Boolean(manifest());
@@ -23,7 +24,7 @@ const GameNarrator = (() => {
     const data = manifest();
     const entry = data?.questions[question.id];
     return [part(entry?.q, question.q),
-      ...question.o.flatMap((option, index) => [part(data?.letters[LETTERS[index]], `Alternativa ${LETTERS[index]}`, 550),
+      ...question.o.flatMap((option, index) => [part(data?.letters[LETTERS[index]], `Alternativa ${LETTERS[index]}`, ALTERNATIVE_PAUSE_MS),
         part(entry?.o[question.optionOrder?.[index] ?? index], option)]),
       part(data?.cues.choose, 'Qual é a sua resposta?')];
   }
@@ -34,7 +35,7 @@ const GameNarrator = (() => {
     const entry = data?.questions[question.id];
     return [part(correct ? data?.cues.correct : data?.cues.wrong, correct ? 'Resposta certa!' : 'Resposta incorreta.'),
       part(data?.cues.answer, 'A resposta correta é a'),
-      part(data?.letters[question.a], `Alternativa ${question.a}`, 550),
+      part(data?.letters[question.a], `Alternativa ${question.a}`, ALTERNATIVE_PAUSE_MS),
       part(entry?.o[question.optionOrder?.[index] ?? index], question.o[index]), part(entry?.e, question.explanation)];
   }
 

@@ -13,7 +13,7 @@ const questions = vm.runInContext('SIMULADOS.slice(0, 3).flatMap(bank => bank.qu
 const plain = value => String(value).replace(/`/g, '').replace(/\s+/g, ' ').trim();
 assert.equal(Object.keys(manifest.questions).length, 194);
 assert.equal(manifest.rate, 1.12);
-assert.equal(manifest.alternativePauseMs, 550);
+assert.equal(manifest.alternativePauseMs, 300);
 assert.ok(Object.values(manifest.clips).every(text => !/bem-vindo/i.test(text)), 'A saudação não deve estar nos áudios das questões');
 for (const question of questions) {
   const entry = manifest.questions[question.id];
@@ -74,7 +74,7 @@ assert.equal(parts[0].url, manifest.basePath + manifest.questions[question.id].q
 assert.ok(!parts.some(part => /^Questão \d+ de \d+\./.test(part.text)));
 for (let index = 0; index < 4; index++) {
   assert.equal(parts[1 + index * 2].text, `Alternativa ${'ABCD'[index]}`);
-  assert.equal(parts[1 + index * 2].pauseAfterMs, 550);
+  assert.equal(parts[1 + index * 2].pauseAfterMs, 300);
   assert.equal(parts[2 + index * 2].text, question.o[index]);
   assert.equal(parts[2 + index * 2].url, manifest.basePath + manifest.questions[question.id].o[order[index]]);
 }
@@ -122,7 +122,7 @@ browser.play(parts.slice(1, 3));
 assert.equal(browser.spoken.length, 1);
 browser.spoken[0].onend();
 assert.equal(browser.spoken.length, 1, 'A resposta aguarda a pausa após a letra');
-assert.equal(browser.delays[0], 550);
+assert.equal(browser.delays[0], 300);
 browser.flush();
 assert.equal(browser.spoken[1].text, question.o[0]);
 browser.spoken[1].onend();

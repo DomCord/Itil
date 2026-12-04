@@ -1,5 +1,11 @@
 # Validação — ITIL v5 e AI-901
 
+## Pausa de 0,30 segundo entre letra e alternativa — 04/12/2026
+
+A pausa passou de 550 ms para 300 ms nos quatro MP3 compartilhados das letras A/B/C/D e na leitura de contingência pelo navegador. O gerador e o manifesto registram a nova duração; os nomes dos arquivos e as versões dos scripts foram atualizados para evitar reprodução em cache da pausa anterior. Uma comparação dos manifestos confirmou que enunciados, alternativas, explicações, voz e ritmo foram preservados. A análise dos quatro MP3 encontrou silêncios finais entre 0,292 e 0,300 segundo, conforme a resolução do áudio. Os arquivos anteriores foram guardados somente na área local de QA.
+
+Os testes de áudio conferem os 300 ms tanto na sequência das alternativas quanto no temporizador da voz do navegador. A leitura continua iniciando pelo enunciado, e o áudio da correção continua facultativo pelo botão na explicação.
+
 ## Leitura direta e explicação facultativa no Game — 04/12/2026
 
 A narração inicia pelo enunciado, sem anúncio de número da rodada ou pontuação. Confirmar uma alternativa cancela a leitura corrente e apresenta a correção por texto, sem reproduzir resposta ou explicação automaticamente. O ícone de áudio no painel da explicação inicia a leitura da resposta correta e do comentário somente quando acionado, tanto após acerto quanto após erro. O botão respeita o silenciamento; reativar a voz durante a correção também aguarda uma solicitação explícita.
