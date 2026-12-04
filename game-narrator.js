@@ -19,11 +19,10 @@ const GameNarrator = (() => {
     return { text: spoken, ...(valid ? { url: `${data.basePath}${file}` } : {}), pauseAfterMs };
   }
 
-  function questionParts(question, round, prize, total = 16) {
+  function questionParts(question) {
     const data = manifest();
     const entry = data?.questions[question.id];
-    return [part(data?.rounds[round - 1], `Questão ${round} de ${total}. Valendo ${prize.toLocaleString('pt-BR')} pontos.`),
-      part(entry?.q, question.q),
+    return [part(entry?.q, question.q),
       ...question.o.flatMap((option, index) => [part(data?.letters[LETTERS[index]], `Alternativa ${LETTERS[index]}`, 550),
         part(entry?.o[question.optionOrder?.[index] ?? index], option)]),
       part(data?.cues.choose, 'Qual é a sua resposta?')];

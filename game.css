@@ -76,7 +76,11 @@
 .game-stakes strong { color: #d4e2c4; font-size: clamp(17px, 2vw, 25px); font-variant-numeric: tabular-nums; }
 .game-stakes div:last-child strong { color: var(--teal); }
 .game-feedback { margin-top: 18px; padding: 16px 18px; border: 1px solid #c7ff2f40; background: #c7ff2f08; border-radius: 11px; }
-.game-feedback > strong { color: var(--teal); font-size: 14px; }
+.game-feedback-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.game-feedback-heading > strong { color: var(--teal); font-size: 14px; line-height: 1.6; }
+.game-explanation-audio { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #c7ff2f55; border-radius: 10px; color: var(--teal); background: #c7ff2f0c; }
+.game-explanation-audio:hover:not(:disabled) { background: #c7ff2f20; border-color: var(--teal); }
+.game-explanation-audio svg { width: 21px; height: 21px; }
 .game-feedback > p { color: #bdc9b4; font-size: 13px; line-height: 1.7; margin: 8px 0 0; }
 .game-feedback.is-wrong { border-color: #ff6f7644; background: #ff6f7608; }
 .game-feedback.is-wrong > strong { color: var(--danger); }

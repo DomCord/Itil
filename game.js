@@ -124,7 +124,7 @@ const GameModule = (() => {
   function readQuestion() {
     if (!state || !['playing', 'feedback'].includes(state.phase)) return;
     const question = state.questions[state.index];
-    speak(GameNarrator.questionParts(question, state.index + 1, PRIZES[state.index], ROUND_COUNT));
+    speak(GameNarrator.questionParts(question));
   }
 
   function close() { stopSpeech(); state = null; }
@@ -132,6 +132,13 @@ const GameModule = (() => {
   function voiceControls() {
     const available = voiceAvailable();
     return `<div class="game-voice"><button class="game-listen" data-game-action="listen" ${!available || muted ? 'disabled' : ''}><span aria-hidden="true">◖))</span> Ouvir novamente</button><button class="game-sound" data-game-action="mute" aria-pressed="${muted}" ${available ? '' : 'disabled'}>${muted ? 'Ativar voz' : 'Silenciar voz'}</button><span id="gameVoiceStatus" role="status">${!available ? 'Este navegador não oferece narração. O game continua por texto.' : muted ? 'Narração desativada' : GameNarrator.defaultLabel()}</span></div>`;
+  }
+
+  function feedbackMarkup(question, correct) {
+    const available = voiceAvailable();
+    const label = 'Ouvir resposta correta e explicação';
+    const title = !available ? 'Narração indisponível neste navegador' : muted ? 'Ative a voz para ouvir a explicação' : label;
+    return `<div class="game-feedback ${correct ? 'is-correct' : 'is-wrong'}" role="status"><div class="game-feedback-heading"><strong>${correct ? 'Resposta certa. Você está no caminho!' : `A resposta correta é ${question.a}.`}</strong><button type="button" class="game-explanation-audio" data-game-action="listen-answer" aria-label="${label}" title="${title}" ${!available || muted ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg></button></div><p>${escape(question.explanation)}</p></div>`;
   }
 
   function ladder() {
@@ -160,7 +167,7 @@ const GameModule = (() => {
       const letter = LETTERS[index];
       const status = answered ? letter === question.a ? 'is-correct' : letter === state.selected ? 'is-wrong' : '' : letter === state.selected ? 'is-selected' : '';
       return `<button id="gameOption${letter}" class="game-option ${status}" data-game-action="select" data-letter="${letter}" aria-pressed="${state.selected === letter}" ${answered ? 'disabled' : ''}><span class="game-letter">${letter}</span><span>${escape(option)}</span>${answered && letter === question.a ? '<b aria-label="Resposta correta">✓</b>' : answered && letter === state.selected ? '<b aria-label="Resposta incorreta">×</b>' : ''}</button>`;
-    }).join('')}</div>${answered ? `<div class="game-feedback ${correct ? 'is-correct' : 'is-wrong'}" role="status"><strong>${correct ? 'Resposta certa. Você está no caminho!' : `A resposta correta é ${question.a}.`}</strong><p>${escape(question.explanation)}</p></div>` : ''}${metricsWarning()}<div class="game-action-row">${answered ? `<button class="primary" data-game-action="next">${!correct || state.index === ROUND_COUNT - 1 ? 'Ver resultado' : 'Próxima pergunta'} →</button>` : `<button class="primary" data-game-action="confirm" ${state.selected ? '' : 'disabled'}>Confirmar resposta</button><button class="game-stop" data-game-action="stop">Parar e guardar pontos</button>`}</div>${state.stopRequested ? `<div class="game-stop-confirm" role="group" aria-label="Confirmar encerramento"><p>Encerrar agora e guardar <strong>${format(previous)} pontos</strong>?</p><button class="primary" data-game-action="finish">Sim, encerrar</button><button class="ghost" data-game-action="continue">Continuar jogando</button></div>` : ''}<div class="game-stakes"><div><span>Se errar</span><strong>${format(Math.floor(previous / 2))}</strong></div><div><span>Se parar</span><strong>${format(previous)}</strong></div><div><span>Se acertar</span><strong>${format(PRIZES[state.index])}</strong></div></div></div>`;
+    }).join('')}</div>${answered ? feedbackMarkup(question, correct) : ''}${metricsWarning()}<div class="game-action-row">${answered ? `<button class="primary" data-game-action="next">${!correct || state.index === ROUND_COUNT - 1 ? 'Ver resultado' : 'Próxima pergunta'} →</button>` : `<button class="primary" data-game-action="confirm" ${state.selected ? '' : 'disabled'}>Confirmar resposta</button><button class="game-stop" data-game-action="stop">Parar e guardar pontos</button>`}</div>${state.stopRequested ? `<div class="game-stop-confirm" role="group" aria-label="Confirmar encerramento"><p>Encerrar agora e guardar <strong>${format(previous)} pontos</strong>?</p><button class="primary" data-game-action="finish">Sim, encerrar</button><button class="ghost" data-game-action="continue">Continuar jogando</button></div>` : ''}<div class="game-stakes"><div><span>Se errar</span><strong>${format(Math.floor(previous / 2))}</strong></div><div><span>Se parar</span><strong>${format(previous)}</strong></div><div><span>Se acertar</span><strong>${format(PRIZES[state.index])}</strong></div></div></div>`;
   }
 
   function resultMarkup() {
@@ -204,11 +211,14 @@ const GameModule = (() => {
     }
     if (action === 'start') return start();
     if (action === 'listen') return readQuestion();
+    if (action === 'listen-answer' && state.phase === 'feedback') {
+      return speak(GameNarrator.answerParts(state.questions[state.index], state.selected === state.questions[state.index].a));
+    }
     if (action === 'mute') {
       muted = !muted;
       stopSpeech();
       render('[data-game-action="mute"]');
-      if (!muted) readQuestion();
+      if (!muted && state.phase === 'playing') readQuestion();
       return;
     }
     if (state.phase === 'playing') {
@@ -218,6 +228,7 @@ const GameModule = (() => {
         render(`#gameOption${state.selected}`);
       }
       if (action === 'confirm' && state.selected) {
+        stopSpeech();
         state.stopRequested = false;
         state.phase = 'feedback';
         state.answered += 1;
@@ -229,7 +240,6 @@ const GameModule = (() => {
         else { state.score = Math.floor(state.score / 2); state.reason = 'wrong'; }
         if (!correct || state.correct === ROUND_COUNT) recordResult(correct ? 'won' : 'wrong');
         render('[data-game-action="next"]');
-        speak(GameNarrator.answerParts(question, correct));
       }
       if (action === 'stop' || action === 'continue') {
         state.stopRequested = action === 'stop';

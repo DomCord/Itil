@@ -1,5 +1,11 @@
 # Validação — ITIL v5 e AI-901
 
+## Leitura direta e explicação facultativa no Game — 04/12/2026
+
+A narração inicia pelo enunciado, sem anúncio de número da rodada ou pontuação. Confirmar uma alternativa cancela a leitura corrente e apresenta a correção por texto, sem reproduzir resposta ou explicação automaticamente. O ícone de áudio no painel da explicação inicia a leitura da resposta correta e do comentário somente quando acionado, tanto após acerto quanto após erro. O botão respeita o silenciamento; reativar a voz durante a correção também aguarda uma solicitação explícita.
+
+As 14 suítes passaram. Os testes de áudio verificam o enunciado como primeiro trecho, a ordem dos MP3 após embaralhamento e a pausa de 550 ms entre letra e alternativa. Os testes do Game cobrem cancelamento ao confirmar, ausência de leitura automática em acertos/erros, botão indisponível antes de responder, leitura por clique sem alterar métricas ou pontuação, silenciamento, reativação na correção e ausência de suporte a voz. No navegador, o primeiro MP3 correspondeu diretamente ao enunciado; confirmar removeu o elemento de áudio; o ícone iniciou a reprodução e o silenciamento a interrompeu. Não houve erros no console nem transbordamento horizontal. Captura: `.qa/game-optional-explanation.png`, fora do Git.
+
 ## Áudio gravado no Game ITIL — 03/12/2026
 
 As 194 questões dos três bancos ITIL receberam enunciados, alternativas e explicações narrados com Microsoft Daniel (pt-BR), ritmo +12%, pausa de 550 ms após as letras e sem saudação de abertura. Foram gerados 773 MP3 únicos, totalizando 66,9 MiB; o maior arquivo tem menos de 1 MiB. Todos foram decodificados com FFmpeg sem erros. O servidor local entrega os arquivos como `audio/mpeg`, e o Game carrega somente a sequência em reprodução.

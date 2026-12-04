@@ -67,14 +67,16 @@ const order = [2, 0, 3, 1];
 const question = { ...original, o: order.map(index => original.o[index]), optionOrder: order,
   a: 'ABCD'[order.indexOf('ABCD'.indexOf(original.a))], explanation: original.x['ABCD'.indexOf(original.a)] };
 const recorded = client();
-const parts = recorded.narrator.questionParts(question, 7, 20000);
-assert.equal(parts.length, 11);
-assert.equal(parts[0].text, 'Questão 7 de 16. Valendo 20.000 pontos.');
+const parts = recorded.narrator.questionParts(question);
+assert.equal(parts.length, 10);
+assert.equal(parts[0].text, plain(question.q), 'A leitura começa diretamente pelo enunciado');
+assert.equal(parts[0].url, manifest.basePath + manifest.questions[question.id].q);
+assert.ok(!parts.some(part => /^Questão \d+ de \d+\./.test(part.text)));
 for (let index = 0; index < 4; index++) {
-  assert.equal(parts[2 + index * 2].text, `Alternativa ${'ABCD'[index]}`);
-  assert.equal(parts[2 + index * 2].pauseAfterMs, 550);
-  assert.equal(parts[3 + index * 2].text, question.o[index]);
-  assert.equal(parts[3 + index * 2].url, manifest.basePath + manifest.questions[question.id].o[order[index]]);
+  assert.equal(parts[1 + index * 2].text, `Alternativa ${'ABCD'[index]}`);
+  assert.equal(parts[1 + index * 2].pauseAfterMs, 550);
+  assert.equal(parts[2 + index * 2].text, question.o[index]);
+  assert.equal(parts[2 + index * 2].url, manifest.basePath + manifest.questions[question.id].o[order[index]]);
 }
 assert.ok(parts.every(part => part.url));
 recorded.play(parts);
@@ -94,8 +96,8 @@ for (const correct of [true, false]) {
   assert.equal(feedback[4].text, plain(question.explanation));
   assert.ok(feedback.every(part => part.url), 'A correção deve acompanhar a letra embaralhada');
 }
-const modified = recorded.narrator.questionParts({ ...question, q: question.q + ' Texto atualizado.' }, 1, 1000);
-assert.equal(modified[1].url, undefined, 'Um enunciado editado não pode reproduzir gravação antiga');
+const modified = recorded.narrator.questionParts({ ...question, q: question.q + ' Texto atualizado.' });
+assert.equal(modified[0].url, undefined, 'Um enunciado editado não pode reproduzir gravação antiga');
 recorded.play(parts);
 const obsoletePlayer = recorded.players.at(-1);
 const obsoleteEnd = obsoletePlayer.onended;
@@ -116,7 +118,7 @@ assert.equal(fallback.spoken[0].rate, 1.12);
 fallback.narrator.stop();
 
 const browser = client({ audio: false });
-browser.play(parts.slice(2, 4));
+browser.play(parts.slice(1, 3));
 assert.equal(browser.spoken.length, 1);
 browser.spoken[0].onend();
 assert.equal(browser.spoken.length, 1, 'A resposta aguarda a pausa após a letra');
@@ -125,7 +127,7 @@ browser.flush();
 assert.equal(browser.spoken[1].text, question.o[0]);
 browser.spoken[1].onend();
 assert.equal(browser.narrator.isSpeaking(), false);
-browser.play(parts.slice(2, 4)); browser.spoken.at(-1).onend();
+browser.play(parts.slice(1, 3)); browser.spoken.at(-1).onend();
 browser.narrator.stop(); browser.flush();
 assert.equal(browser.timers.size, 0, 'Sair ou silenciar cancela a pausa pendente');
 

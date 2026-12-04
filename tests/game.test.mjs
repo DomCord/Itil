@@ -105,19 +105,38 @@ const countAfterReplay = game.speech.calls.length;
 obsoleteUtterance.onend();
 assert.equal(game.speech.calls.length, countAfterReplay, 'A fila antiga deve ser cancelada ao repetir');
 const reading = [];
-for (let i = 0; i < 11; i++) { const utterance = game.speech.calls.at(-1); reading.push(utterance.text); utterance.onend(); game.flushTimers(); }
-assert.ok(reading[0].startsWith('Questão 1 de 16.'));
-assert.deepEqual([2, 4, 6, 8].map(index => reading[index]), ['Alternativa A', 'Alternativa B', 'Alternativa C', 'Alternativa D']);
+for (let i = 0; i < 10; i++) { const utterance = game.speech.calls.at(-1); reading.push(utterance.text); utterance.onend(); game.flushTimers(); }
+assert.ok(source.flatMap(sim => sim.questions).some(question => question.q === reading[0]), 'O primeiro trecho deve ser o enunciado, sem anúncio da rodada ou pontuação');
+assert.deepEqual([1, 3, 5, 7].map(index => reading[index]), ['Alternativa A', 'Alternativa B', 'Alternativa C', 'Alternativa D']);
 assert.equal(reading.at(-1), 'Qual é a sua resposta?');
 assert.equal(game.speech.calls.at(-1).rate, 1.12);
+assert.ok(!game.node('#app').innerHTML.includes('data-game-action="listen-answer"'), 'A explicação só fica disponível após confirmar');
+const callsBeforePrematureExplanation = game.speech.calls.length;
+game.click('listen-answer');
+assert.equal(game.speech.calls.length, callsBeforePrematureExplanation);
 game.click('confirm');
 assert.ok(!game.node('#app').innerHTML.includes('game-feedback'), 'Confirmar sem seleção não responde');
 for (let index = 0; index < 16; index++) {
   assert.ok(game.node('#app').innerHTML.includes(`Valendo ${expectedPrizes[index].toLocaleString('pt-BR')} pontos`), `Valor incorreto na pergunta ${index + 1}`);
   assert.ok(game.node('#app').innerHTML.includes('<small> / 16</small>'));
   const letter = correctLetter(game);
+  if (index === 0) game.click('listen');
+  const questionUtterance = game.speech.calls.at(-1);
+  const callsBeforeConfirm = game.speech.calls.length;
   game.click('select', letter);
   game.click('confirm');
+  assert.equal(game.speech.calls.length, callsBeforeConfirm, 'Confirmar não inicia leitura da resposta ou explicação');
+  assert.equal(game.run('GameNarrator.isSpeaking()'), false, 'Confirmar interrompe a leitura da pergunta');
+  assert.ok(game.node('#app').innerHTML.includes('aria-label="Ouvir resposta correta e explicação"'));
+  if (index === 0) {
+    questionUtterance.onend();
+    assert.equal(game.speech.calls.length, callsBeforeConfirm, 'O áudio interrompido não pode continuar após confirmar');
+    const storedBeforeListening = JSON.stringify([...game.storage]);
+    game.click('listen-answer');
+    assert.equal(game.speech.calls.length, callsBeforeConfirm + 1);
+    assert.equal(game.speech.calls.at(-1).text, 'Resposta certa!');
+    assert.equal(JSON.stringify([...game.storage]), storedBeforeListening, 'Ouvir a explicação não altera métricas nem pontuação');
+  }
   assert.ok(game.node('#app').innerHTML.includes('Resposta certa.'));
   assert.equal(game.history().length, index === 15 ? 1 : 0, 'A vitória é salva no 16º acerto, antes de abrir o resultado');
   const answered = game.node('#app').innerHTML;
@@ -140,7 +159,12 @@ assert.equal(game.history().length, 1, 'Reabrir o resultado não pode duplicar a
 game.click('start');
 game.click('select', correctLetter(game)); game.click('confirm'); game.click('next');
 game.click('select', 'ABCD'.split('').find(letter => letter !== correctLetter(game)));
-game.click('confirm'); game.click('next');
+const callsBeforeWrong = game.speech.calls.length;
+game.click('confirm');
+assert.equal(game.speech.calls.length, callsBeforeWrong, 'O erro também mantém a explicação silenciosa');
+game.click('listen-answer');
+assert.equal(game.speech.calls.at(-1).text, 'Resposta incorreta.');
+game.click('next');
 assert.ok(game.node('#app').innerHTML.includes('500<span>pontos nesta partida'));
 assert.equal(game.history().length, 2);
 assert.equal(game.history()[0].score, 500);
@@ -213,4 +237,18 @@ textOnly.run('GameModule.open()'); textOnly.click('start');
 assert.ok(textOnly.node('#app').innerHTML.includes('Este navegador não oferece narração'));
 textOnly.click('select', correctLetter(textOnly)); textOnly.click('confirm');
 assert.ok(textOnly.node('#app').innerHTML.includes('Resposta certa.'));
+assert.match(textOnly.node('#app').innerHTML, /data-game-action="listen-answer"[^>]*disabled/);
+
+const optionalExplanation = await load();
+optionalExplanation.run('GameModule.open()'); optionalExplanation.click('start'); optionalExplanation.click('mute');
+optionalExplanation.click('select', correctLetter(optionalExplanation)); optionalExplanation.click('confirm');
+assert.match(optionalExplanation.node('#app').innerHTML, /data-game-action="listen-answer"[^>]*disabled/);
+const callsBeforeUnmute = optionalExplanation.speech.calls.length;
+optionalExplanation.click('mute');
+assert.equal(optionalExplanation.speech.calls.length, callsBeforeUnmute, 'Ativar voz na correção aguarda o clique no ícone');
+assert.ok(!/data-game-action="listen-answer"[^>]*disabled/.test(optionalExplanation.node('#app').innerHTML));
+optionalExplanation.click('listen-answer');
+assert.equal(optionalExplanation.speech.calls.length, callsBeforeUnmute + 1);
+optionalExplanation.click('mute');
+assert.equal(optionalExplanation.run('GameNarrator.isSpeaking()'), false);
 console.log('Aprovado: game ITIL com 16 perguntas, pontuação/voz, histórico de vitória/erro/parada, datas Brasília, recarga, isolamento por usuário, sem duplicação, paginação e falhas de armazenamento.');
