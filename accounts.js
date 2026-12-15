@@ -3,7 +3,7 @@ const PortalAccounts = (() => {
   const STORE_KEY = 'study-accounts-v1';
   const SESSION_KEY = 'study-session-v1';
   const ITERATIONS = 210000;
-  const COURSE_IDS = ['itil', 'ai901', 'tenable', 'tenable-sc'];
+  const COURSE_IDS = ['itil', 'ai901', 'tenable', 'tenable-sc', 'raciocinio'];
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
   });
@@ -105,6 +105,14 @@ const PortalAccounts = (() => {
             } });
         }
         pendingMigrations.push(hugoMigration);
+      }
+      const logicalReasoningMigration = 'raciocinio-logico-v1';
+      if (!migrations.includes(logicalReasoningMigration)) {
+        // Disponibiliza o novo curso de vídeo às contas existentes uma única vez.
+        store.users.forEach(user => {
+          if (user.role !== 'admin' && !user.courses.includes('raciocinio')) user.courses.push('raciocinio');
+        });
+        pendingMigrations.push(logicalReasoningMigration);
       }
       if (!pendingMigrations.length) return;
       store.appliedMigrations = [...migrations, ...pendingMigrations];

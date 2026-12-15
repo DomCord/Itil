@@ -14,7 +14,8 @@ const COURSES = {
   itil: { title: 'ITIL v5', target: 65 },
   ai901: { title: 'AI-901', target: 80 },
   tenable: { title: 'Tenable Vulnerability Management Specialist', target: 90 },
-  'tenable-sc': { title: 'Tenable Security Center Specialist', target: 90 }
+  'tenable-sc': { title: 'Tenable Security Center Specialist', target: 90 },
+  raciocinio: { title: 'Raciocínio Lógico', target: 0 }
 };
 
 function escapeHTML(value) {
@@ -384,6 +385,7 @@ function home() {
       ${allowedCourse('ai901') ? `<button class="sim-card course-card" data-action="course" data-course="ai901"><span class="course-icon" aria-hidden="true">AI</span><h3>AI-901</h3><p>Conceitos de IA e soluções com Microsoft Foundry.</p><div class="meta"><span>${aiSimulations.length} simulados</span><span>${aiQuestionCount} questões</span><span>${aiTopicCount} tópicos</span></div><span class="start">Acessar simulados →</span></button>` : ''}
       ${allowedCourse('tenable') ? `<button class="sim-card course-card" data-action="course" data-course="tenable"><span class="course-icon" aria-hidden="true">TV</span><h3>${escapeHTML(COURSES.tenable.title)}</h3><p>Vulnerability Management Specialist · Written Exam.</p><div class="meta"><span>${courseSimulations('tenable').length} simulados</span><span>${TenableStudy.uniqueCount()} questões</span><span>${VideosModule.countFor('tenable')} vídeo</span></div><span class="start">Acessar material →</span></button>` : ''}
       ${allowedCourse('tenable-sc') && courseSimulations('tenable-sc').length ? `<button class="sim-card course-card" data-action="course" data-course="tenable-sc"><span class="course-icon" aria-hidden="true">SC</span><h3>${escapeHTML(COURSES['tenable-sc'].title)}</h3><p>Security Center Specialist · Written Exam.</p><div class="meta"><span>${courseSimulations('tenable-sc').length} simulado</span><span>${courseSimulations('tenable-sc').reduce((n,{simulado})=>n+simulado.questions.length,0)} questões</span></div><span class="start">Acessar simulado →</span></button>` : ''}
+      ${allowedCourse('raciocinio') ? `<button class="sim-card course-card" data-action="course" data-course="raciocinio"><span class="course-icon" aria-hidden="true">RL</span><h3>Raciocínio Lógico</h3><p>Aulas em vídeo para estudo de raciocínio lógico e análise combinatória.</p><div class="meta"><span>${VideosModule.countFor('raciocinio')} vídeo</span></div><span class="start">Acessar material →</span></button>` : ''}
     </section>
     ${hasAvailableCourse ? '' : `<p class="course-access-note">${allowedCourse('tenable-sc') ? 'O curso liberado para sua conta está indisponível no momento. Recarregue a página ou entre em contato com o administrador.' : 'Nenhum curso foi liberado para sua conta. Solicite o acesso ao administrador.'}</p>`}
     ${AuthGate.currentUser?.()?.expiresOn ? `<p class="course-access-note">Acesso válido até ${escapeHTML(AuthGate.currentUser().expiresOn.split('-').reverse().join('/'))}, às 23h59 de Brasília.</p>` : ''}`;
@@ -404,22 +406,23 @@ function courseHome(course = activeCourse) {
   const isITIL = course === 'itil';
   const isTenable = course === 'tenable';
   const isSC = course === 'tenable-sc';
+  const isLogic = course === 'raciocinio';
   const simulations = courseSimulations(course);
   const questionCount = simulations.reduce((total, { simulado }) => total + simulado.questions.length, 0);
   const topics = isITIL ? [] : [...new Set(simulations.flatMap(({ simulado }) => simulado.questions.map(q => q.topic)))];
   app.innerHTML = `
     <section class="hero">
       <div>
-        <span class="eyebrow">Preparação inteligente</span>
-        <h1>Teste seu domínio em <em>${COURSES[course].title}</em></h1>
-        <p>${isSC ? `${simulations.length} simulado com ${questionCount} questões em inglês. Tradução opcional para português do Brasil, correção comentada e retomada de progresso.` : isTenable ? `${simulations.length} opções de simulado e ${TenableStudy.uniqueCount()} questões únicas. Enunciados em inglês, correção comentada por alternativa e retomada de progresso.` : isITIL ? `Três simulados completos, um módulo com ${SlidesModule.total} slides em alta resolução e uma biblioteca de vídeos. Responda no seu ritmo, revise o gabarito comentado e consulte o material de apoio.` : `${simulations.length} simulados com ${questionCount} questões de alternativa única, múltipla seleção e Sim/Não. Pratique os ${topics.length} tópicos, confira as explicações e retome de onde parou.`}</p>
+        <span class="eyebrow">${isLogic ? 'Aprendizagem em vídeo' : 'Preparação inteligente'}</span>
+        <h1>${isLogic ? 'Estude' : 'Teste seu domínio em'} <em>${COURSES[course].title}</em></h1>
+        <p>${isLogic ? 'Assista às aulas de raciocínio lógico e análise combinatória diretamente no painel.' : isSC ? `${simulations.length} simulado com ${questionCount} questões em inglês. Tradução opcional para português do Brasil, correção comentada e retomada de progresso.` : isTenable ? `${simulations.length} opções de simulado e ${TenableStudy.uniqueCount()} questões únicas. Enunciados em inglês, correção comentada por alternativa e retomada de progresso.` : isITIL ? `Três simulados completos, um módulo com ${SlidesModule.total} slides em alta resolução e uma biblioteca de vídeos. Responda no seu ritmo, revise o gabarito comentado e consulte o material de apoio.` : `${simulations.length} simulados com ${questionCount} questões de alternativa única, múltipla seleção e Sim/Não. Pratique os ${topics.length} tópicos, confira as explicações e retome de onde parou.`}</p>
       </div>
-      <div class="hero-visual">
+      ${isLogic ? '' : `<div class="hero-visual">
         <span class="mini-label">${isITIL ? 'Meta de aprovação' : 'Meta de estudo'}</span>
         <div class="big-score">${COURSES[course].target}%</div>
         <div class="mini-bars">${'<i class="on"></i>'.repeat(isITIL ? 7 : 8)}${'<i></i>'.repeat(isITIL ? 3 : 2)}</div>
         ${isITIL ? '' : '<p class="target-note">Referência de treino do material fornecido.</p>'}
-      </div>
+      </div>`}
     </section>
     <h2 class="choose-title">Escolha o que estudar</h2>
     <section class="cards">
@@ -439,13 +442,13 @@ function courseHome(course = activeCourse) {
         <div class="meta"><span>16 questões</span><span>Com narração</span></div>
         <span class="start">Jogar o Desafio do Milhão →</span>
       </button>` : ''}
-      ${isITIL || isTenable ? `<button class="sim-card video-menu-card" data-action="videos">
+      ${isITIL || isTenable || isLogic ? `<button class="sim-card video-menu-card" data-action="videos">
         <h3>Vídeos</h3>
         <div class="meta"><span>${VideosModule.countFor(course)} ${VideosModule.countFor(course) === 1 ? 'vídeo' : 'vídeos'}</span></div>
         <span class="start">Assistir agora</span>
       </button>` : ''}
     </section>
-    ${courseHistoryMarkup(course)}
+    ${isLogic ? '' : courseHistoryMarkup(course)}
     ${isITIL ? '' : `<section class="course-topics" aria-label="Tópicos do simulado"><h2>Conteúdo para praticar</h2><div class="topic-list">${topics.map(topic => `<span>${escapeHTML(topic)}</span>`).join('')}</div></section>`}`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -727,7 +730,7 @@ app.addEventListener('click', event => {
     },
     slides: () => { if (activeCourse === 'itil' || activeCourse === 'tenable') { showCourseNavigation(); SlidesModule.open(activeCourse === 'tenable' ? { title: 'Tenable Vulnerability Management', decks: TenableStudy.decks } : undefined); } },
     'tenable-material': () => { if (activeCourse === 'tenable') { showCourseNavigation(); tenableMaterials(); } },
-    videos: () => { if (activeCourse === 'itil' || activeCourse === 'tenable') { showCourseNavigation(); VideosModule.open(activeCourse); } },
+    videos: () => { if (activeCourse === 'itil' || activeCourse === 'tenable' || activeCourse === 'raciocinio') { showCourseNavigation(); VideosModule.open(activeCourse); } },
     resume: () => resumeQuiz(Number(control.dataset.index)),
     'restart-saved': () => restartSavedQuiz(Number(control.dataset.index)),
     'go-to': () => goTo(Number(control.dataset.index)),

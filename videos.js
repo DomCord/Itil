@@ -206,9 +206,145 @@ const VideosModule = (() => {
     }
   ];
 
+  const LOGICAL_REASONING_VIDEO_LIBRARY = [
+    {
+      id: 'analise-combinatoria',
+      name: 'Análise Combinatória',
+      videos: [
+        {
+          title: 'Raciocínio Lógico — Análise Combinatória — Parte 1',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=aad2760a-a014-41d3-beb3-b284c4a29a49&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=aad2760a-a014-41d3-beb3-b284c4a29a49&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'cardinalidade-conjuntos',
+      name: 'Cardinalidade dos Conjuntos',
+      videos: [
+        {
+          title: 'Cardinalidade dos conjuntos v1',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=577286ff-c12a-4016-9cb6-6a7dc62695d7&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=577286ff-c12a-4016-9cb6-6a7dc62695d7&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'conectivo-tabela-verdade',
+      name: 'Conectivo e Tabela Verdade',
+      videos: [
+        {
+          title: 'Conectivo e tabela verdade v1',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=e16653b7-dd30-40f4-ad9c-8a47d25132c5&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=e16653b7-dd30-40f4-ad9c-8a47d25132c5&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        },
+        {
+          title: 'Conectivo e tabela verdade Parte 1',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=4895b2fb-7266-48ea-a8dd-8b1da796440f&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=4895b2fb-7266-48ea-a8dd-8b1da796440f&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        },
+        {
+          title: 'Conectivo e tabela verdade Parte 2',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=59048992-670e-4a14-a02a-5cb64de6b951&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=59048992-670e-4a14-a02a-5cb64de6b951&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'equivalencia-proposicao',
+      name: 'Equivalência de Proposição',
+      videos: [
+        {
+          title: 'Equivalência de proposição',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=1e21ea4d-692f-479c-992b-d2d3c8e800b5&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=1e21ea4d-692f-479c-992b-d2d3c8e800b5&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'estrutura-logica',
+      name: 'Estrutura Lógica',
+      videos: [
+        {
+          title: 'Estrutura lógica',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=7cf95e34-a21a-42b7-8983-195585502261&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=7cf95e34-a21a-42b7-8983-195585502261&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'negacao-proposicao',
+      name: 'Negação de Proposição',
+      videos: [
+        {
+          title: 'Negação de proposição',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=6cf659ea-dde0-4259-b2fb-2cc8fcc662d9&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=6cf659ea-dde0-4259-b2fb-2cc8fcc662d9&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'operacao-conjunto',
+      name: 'Operação com Conjunto',
+      videos: [
+        {
+          title: 'Operação com conjunto',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=565440af-3304-4ed8-9307-0c42d3c8be0f&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=565440af-3304-4ed8-9307-0c42d3c8be0f&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'probabilidade',
+      name: 'Probabilidade',
+      videos: [
+        {
+          title: 'Probabilidade',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=db1f876e-9b4d-4842-b8cd-bd055b7eb505&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=db1f876e-9b4d-4842-b8cd-bd055b7eb505&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'qualificadores',
+      name: 'Qualificadores',
+      videos: [
+        {
+          title: 'Qualificadores',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=2e712346-4ca2-42db-be3f-35c7a94172d6&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=2e712346-4ca2-42db-be3f-35c7a94172d6&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    },
+    {
+      id: 'tautologia-contradicao-contingencia',
+      name: 'Tautologia, Contradição e Contingência',
+      videos: [
+        {
+          title: 'Tautologia, contradição, contingência',
+          embedUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=c4fae141-437b-4f80-bb7e-3825b175c304&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          sourceUrl: 'https://goiasgovbr-my.sharepoint.com/personal/rafael_cordeiro_goias_gov_br/_layouts/15/embed.aspx?UniqueId=c4fae141-437b-4f80-bb7e-3825b175c304&embed=%7B%22ust%22%3Afalse%2C%22hv%22%3A%22CopyEmbedCode%22%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+          provider: 'sharepoint'
+        }
+      ]
+    }
+  ];
+
   const LIBRARIES = {
     itil: { title: 'ITIL Foundation', folders: VIDEO_LIBRARY },
-    tenable: { title: 'Tenable', folders: TENABLE_VIDEO_LIBRARY }
+    tenable: { title: 'Tenable', folders: TENABLE_VIDEO_LIBRARY },
+    raciocinio: { title: 'Raciocínio Lógico', folders: LOGICAL_REASONING_VIDEO_LIBRARY }
   };
   const flattenVideos = folders => folders.flatMap(folder => folder.videos.map((video, folderVideoIndex) => ({
     ...video,

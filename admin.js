@@ -1,5 +1,5 @@
 const AdminModule = (() => {
-  const labels = { itil: 'ITIL v5', ai901: 'AI-901', tenable: 'Tenable Vulnerability Management Specialist', 'tenable-sc': 'Tenable Security Center Specialist' };
+  const labels = { itil: 'ITIL v5', ai901: 'AI-901', tenable: 'Tenable Vulnerability Management Specialist', 'tenable-sc': 'Tenable Security Center Specialist', raciocinio: 'Raciocínio Lógico' };
   const dateTime = new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium'
   });
