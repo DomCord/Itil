@@ -372,8 +372,12 @@ const VideosModule = (() => {
   function videoMarkup(video, index) {
     const embedUrl = playerUrl(video);
     const isGoogleDrive = video.provider === 'google-drive';
+    const isSharePoint = video.provider === 'sharepoint';
     const sourceUrl = video.sourceUrl || video.youtubeUrl;
-    const sourceName = isGoogleDrive ? 'Google Drive' : video.provider === 'sharepoint' ? 'OneDrive / SharePoint' : 'YouTube';
+    const sourceName = isGoogleDrive ? 'Google Drive' : isSharePoint ? 'OneDrive / SharePoint' : 'YouTube';
+    const sourceHint = isSharePoint
+      ? `Conteúdo reproduzido pelo visualizador do ${sourceName}. Se o player ficar em branco no iPhone, abra pelo link abaixo, entre no Microsoft 365 e volte para recarregar a página.`
+      : `Conteúdo reproduzido pelo visualizador do ${sourceName}.`;
     return `
       <article class="study-video-card" aria-labelledby="activeVideoTitle">
         <header class="study-video-title">
@@ -384,9 +388,9 @@ const VideosModule = (() => {
           <iframe
             src="${embedUrl}"
             title="${video.title}"
-            loading="lazy"
+            ${isSharePoint ? 'scrolling="no"' : 'loading="lazy"'}
             frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
             referrerpolicy="origin"
             allowfullscreen></iframe>
         </div>` : `<div class="study-video-http-notice" role="status">
@@ -394,7 +398,7 @@ const VideosModule = (() => {
           <div><strong>O player incorporado exige acesso por HTTP ou HTTPS</strong><p>Abra o projeto por um servidor local, como o Live Server, ou acesse a versão publicada no GitHub Pages. A abertura direta do arquivo por <code>file://</code> não fornece a origem necessária para o player.</p></div>
         </div>`}
         <footer class="study-video-source">
-          <span>Conteúdo reproduzido pelo visualizador do ${sourceName}.</span>
+          <span>${sourceHint}</span>
           <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">Abrir no ${sourceName} ↗</a>
         </footer>
       </article>`;
