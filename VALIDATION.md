@@ -1,5 +1,11 @@
 # Validação — ITIL v5 e AI-901
 
+## Games de dias da semana e meses — 21/12/2026
+
+O menu **Inglês do Zero → Game** oferece três treinamentos: números (40 itens), dias da semana (segunda-feira a domingo, sete itens) e meses (janeiro a dezembro, 12 itens). Os dois novos games compartilham o fluxo de escrita, avanço automático, três vidas, histórico de erros e mensagem de parabéns. O terceiro erro reinicia a lista completa do tema escolhido, inclusive ao praticar somente erros. Há opção de escolher outro game e repetir o mesmo tema.
+
+`english-calendar-games`, `english-numbers`, `english` e `english-accounts` aprovados. O novo teste verifica as 19 traduções, ordem, nomes completos, aceitação de maiúsculas/minúsculas, contagens, pontuação, tentativas, vidas, repetição dos erros, retorno ao tema correto e conclusão. Edge headless: **73/73 verificações aprovadas**, em 1440×1050 e 390×844, com navegação pelos três games, conclusão dos dias/meses, foco e limpeza do campo, vidas e reinício. Sem erros JavaScript ou transbordamento horizontal. Capturas locais: `.qa/english-games-menu-desktop.png`, `.qa/english-weekdays-mobile.png` e `.qa/english-months-mobile.png`.
+
 ## Game de escrita de números em inglês — 21/12/2026
 
 Ampliação da lista: dez mil até cem mil, em intervalos de dez mil, inseridos entre mil e milhão. O Game agora tem 40 números e mostra a contagem obtida do banco. `english-numbers` aprovado com a ordem completa, respostas dos 40 números, pontuação, vidas e reinício; `english` também aprovado.

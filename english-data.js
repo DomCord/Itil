@@ -133,5 +133,20 @@ const EnglishData = (() => {
     ['cem mil','one hundred thousand','a hundred thousand'],
     ['milhão','one million','a million','million'], ['bilhão','one billion','a billion','billion']
   ].map(([pt,en,...alternatives],i)=>({id:`number-${i+1}`,pt,en,answers:[en,...alternatives]}));
-  return {lessons,numberGame};
+  const vocabulary = (prefix,rows) => rows.map(([pt,en],i)=>({id:`${prefix}-${i+1}`,pt,en,answers:[en.toLowerCase()]}));
+  const weekdays = vocabulary('weekday',[
+    ['segunda-feira','Monday'],['terça-feira','Tuesday'],['quarta-feira','Wednesday'],
+    ['quinta-feira','Thursday'],['sexta-feira','Friday'],['sábado','Saturday'],['domingo','Sunday']
+  ]);
+  const months = vocabulary('month',[
+    ['janeiro','January'],['fevereiro','February'],['março','March'],['abril','April'],
+    ['maio','May'],['junho','June'],['julho','July'],['agosto','August'],
+    ['setembro','September'],['outubro','October'],['novembro','November'],['dezembro','December']
+  ]);
+  const writingGames = {
+    numbers:{title:'Números por extenso',unit:'Número',plural:'números',items:numberGame,range:'De dez a bilhão, incluindo dez mil a cem mil.',prompt:'Escreva este número em inglês:',help:'Use palavras por extenso, sem algarismos. Para cem, mil, milhão e bilhão, também aceitamos hundred, thousand, million e billion com ou sem one ou a.'},
+    weekdays:{title:'Dias da semana',unit:'Dia',plural:'dias da semana',items:weekdays,range:'De segunda-feira a domingo.',prompt:'Escreva este dia da semana em inglês:',help:'Em inglês, os dias da semana começam com letra maiúscula. O jogo aceita maiúsculas ou minúsculas, mas mostra a grafia com inicial maiúscula. Escreva o nome completo, sem abreviações.'},
+    months:{title:'Meses do ano',unit:'Mês',plural:'meses',items:months,range:'De janeiro a dezembro.',prompt:'Escreva este mês em inglês:',help:'Em inglês, os meses começam com letra maiúscula. O jogo aceita maiúsculas ou minúsculas, mas mostra a grafia com inicial maiúscula. Escreva o nome completo, sem abreviações.'}
+  };
+  return {lessons,numberGame,writingGames};
 })();

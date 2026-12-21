@@ -2,6 +2,8 @@
 
 ## Inglês do Zero — piloto Pré-A1 ao A1
 
+Em **Inglês do Zero → Game**, escolha **Números por extenso**, **Dias da semana** (segunda-feira a domingo) ou **Meses do ano** (janeiro a dezembro). Os três games usam três corações, correção de escrita, avanço automático e uma mensagem de parabéns ao concluir.
+
 O menu **Game** oferece o treino **Números por extenso**: 40 números em português, de dez a bilhão, para escrever em inglês. A atividade exige acertar para avançar, mostra correção, contabiliza acertos na primeira tentativa e permite repetir somente os erros. A rodada é temporária, sem alterar o progresso das aulas.
 
 O Game começa com três corações. Cada erro limpa o campo e fica visível com a correção, consumindo uma vida. O terceiro erro reinicia a lista completa, com pontuação zerada e três vidas novas. Acertos avançam imediatamente para o próximo número.

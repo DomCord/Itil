@@ -23,7 +23,13 @@ As alternativas são reorganizadas por sessão. Exercícios de texto ignoram mai
 - **Minha trilha:** acesso às 15 aulas e indicação de prática iniciada/concluída.
 - **Revisar:** recuperação da expressão a partir do significado em português; só permite avaliar depois de revelar a resposta.
 - **Meu progresso:** práticas concluídas, exercícios corretos sem texto de apoio, revisões, dificuldades e transferência por arquivo.
-- **Game:** treino de escrita dos 40 números solicitados, de dez a bilhão, na ordem da lista.
+- **Game:** escolha entre Números por extenso (40 itens), Dias da semana (sete itens, de segunda-feira a domingo) e Meses do ano (12 itens, de janeiro a dezembro).
+
+### Games — Dias da semana e Meses do ano
+
+Os novos jogos usam as mesmas regras de escrita, três corações, correção visível, campo limpo após erro e avanço automático após acerto. Os nomes são apresentados em português e exigem a palavra completa em inglês, sem abreviações. A correção ensina a inicial maiúscula de dias e meses em inglês; respostas minúsculas também são aceitas.
+
+Ao perder três vidas, o jogo escolhido recomeça sua própria lista completa: sete dias ou 12 meses. O resultado mostra parabéns e permite repetir o mesmo tema, praticar somente os erros ou escolher outro game. Trocar de game inicia uma rodada nova; navegar entre as abas do curso preserva a rodada atual. Teste: `node tests/english-calendar-games.test.mjs`.
 
 ### Game — Números por extenso
 
