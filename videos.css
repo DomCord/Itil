@@ -383,6 +383,18 @@
   font-weight: 800;
 }
 
+.study-video-safari-notice .study-video-safari-link {
+  display: inline-flex;
+  margin-top: 14px;
+  color: var(--teal);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.study-video-safari-notice .study-video-safari-link:hover {
+  text-decoration: underline;
+}
+
 .study-video-source {
   display: flex;
   align-items: center;

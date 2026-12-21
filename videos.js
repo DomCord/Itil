@@ -369,10 +369,20 @@ const VideosModule = (() => {
     return url.toString();
   }
 
+  function prefersDirectSharePointPlayback() {
+    const userAgent = navigator.userAgent || '';
+    const isAppleMobile = /iPhone|iPad|iPod/.test(userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isSafariDesktop = /Safari/.test(userAgent)
+      && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/.test(userAgent);
+    return isAppleMobile || isSafariDesktop;
+  }
+
   function videoMarkup(video, index) {
     const embedUrl = playerUrl(video);
     const isGoogleDrive = video.provider === 'google-drive';
     const isSharePoint = video.provider === 'sharepoint';
+    const openSharePointDirectly = isSharePoint && prefersDirectSharePointPlayback();
     const sourceUrl = video.sourceUrl || video.youtubeUrl;
     const sourceName = isGoogleDrive ? 'Google Drive' : isSharePoint ? 'OneDrive / SharePoint' : 'YouTube';
     const sourceHint = isSharePoint
@@ -384,7 +394,7 @@ const VideosModule = (() => {
           <span>${video.folderName} • Vídeo ${String(video.folderVideoIndex + 1).padStart(2, '0')} de ${String(video.folderVideoCount).padStart(2, '0')}</span>
           <h2 id="activeVideoTitle">${video.title}</h2>
         </header>
-        ${embedUrl ? `<div class="study-video-frame">
+        ${embedUrl && !openSharePointDirectly ? `<div class="study-video-frame">
           <iframe
             src="${embedUrl}"
             title="${video.title}"
@@ -393,13 +403,16 @@ const VideosModule = (() => {
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
             referrerpolicy="origin"
             allowfullscreen></iframe>
+        </div>` : openSharePointDirectly ? `<div class="study-video-http-notice study-video-safari-notice" role="status">
+          <span aria-hidden="true">▶</span>
+          <div><strong>Abra o vídeo no Safari</strong><p>O Safari pode bloquear a sessão Microsoft 365 dentro do player incorporado. Abra o vídeo no SharePoint para reproduzi-lo e entre na sua conta, se solicitado.</p><a class="study-video-safari-link" href="${sourceUrl}" target="_blank" rel="noopener noreferrer">Reproduzir vídeo ↗</a></div>
         </div>` : `<div class="study-video-http-notice" role="status">
           <span aria-hidden="true">▶</span>
           <div><strong>O player incorporado exige acesso por HTTP ou HTTPS</strong><p>Abra o projeto por um servidor local, como o Live Server, ou acesse a versão publicada no GitHub Pages. A abertura direta do arquivo por <code>file://</code> não fornece a origem necessária para o player.</p></div>
         </div>`}
         <footer class="study-video-source">
           <span>${sourceHint}</span>
-          <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">Abrir no ${sourceName} ↗</a>
+          <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">${openSharePointDirectly ? 'Abrir no SharePoint ↗' : `Abrir no ${sourceName} ↗`}</a>
         </footer>
       </article>`;
   }
