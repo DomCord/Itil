@@ -35,7 +35,7 @@ function client(withVoice = true, storage = new Map(), userId = 'qa-game') {
     requestAnimationFrame: fn => fn(),
     AuthGate: { initialize(home, end) { onSessionEnd = end; }, isAuthenticated: () => allowed, canAccessCourse: () => allowed,
       progressKey: key => `study-user-${userId}:${key}` },
-    SlidesModule: { total: 233 }, VideosModule: { total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 },
+    SlidesModule: { total: 233 }, VideosModule: { modulesFor: () => [{id:'modulo-1',title:'Módulo 1',count:1}], total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 },
     localStorage: { get length() { return storage.size; }, key: index => [...storage.keys()][index] ?? null,
       getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) }
   });

@@ -16,7 +16,8 @@ const COURSES = {
   tenable: { title: 'Tenable Vulnerability Management Specialist', target: 90 },
   'tenable-sc': { title: 'Tenable Security Center Specialist', target: 90 },
   raciocinio: { title: 'Raciocínio Lógico', target: 0 },
-  ingles: { title: 'Inglês do Zero', target: 0 }
+  ingles: { title: 'Inglês do Zero', target: 0 },
+  'ingles-iniciante': { title: 'Inglês para iniciante', target: 0 }
 };
 
 function escapeHTML(value) {
@@ -383,6 +384,7 @@ function home() {
     </section>
     <h2 class="choose-title">Escolha seu curso</h2>
     <section class="cards course-cards" aria-label="Cursos disponíveis">
+      ${allowedCourse('ingles-iniciante') ? `<button class="sim-card course-card" data-action="course" data-course="ingles-iniciante"><span class="course-icon" aria-hidden="true">IN</span><h3>Inglês para iniciante</h3><p>Aulas em vídeo organizadas por módulo.</p><div class="meta"><span>${VideosModule.modulesFor('ingles-iniciante').length} módulo</span><span>${VideosModule.countFor('ingles-iniciante')} vídeo</span></div><span class="start">Acessar módulos →</span></button>` : ''}
       ${allowedCourse('ingles') ? `<button class="sim-card course-card" data-action="course" data-course="ingles"><span class="course-icon" aria-hidden="true">EN</span><h3>Inglês do Zero</h3><p>Do primeiro contato às situações cotidianas. Ouça, pratique e revise no seu ritmo.</p><div class="meta"><span>Pré-A1 → A1 · piloto</span><span>15 aulas</span></div><span class="start">Começar a aprender →</span></button>` : ''}
       ${allowedCourse('itil') ? `<button class="sim-card course-card" data-action="course" data-course="itil"><span class="course-icon" aria-hidden="true">IT</span><h3>ITIL v5</h3><p>Gerenciamento de produtos e serviços digitais.</p><div class="meta"><span>3 simulados</span><span>${SlidesModule.total} slides</span><span>${VideosModule.total} vídeos</span></div><span class="start">Acessar material →</span></button>` : ''}
       ${allowedCourse('ai901') ? `<button class="sim-card course-card" data-action="course" data-course="ai901"><span class="course-icon" aria-hidden="true">AI</span><h3>AI-901</h3><p>Conceitos de IA e soluções com Microsoft Foundry.</p><div class="meta"><span>${aiSimulations.length} simulados</span><span>${aiQuestionCount} questões</span><span>${aiTopicCount} tópicos</span></div><span class="start">Acessar simulados →</span></button>` : ''}
@@ -406,6 +408,12 @@ function courseHome(course = activeCourse) {
   homeBtn.classList.remove('hidden');
   homeBtn.textContent = '← Menu principal';
   coursesBtn.classList.add('hidden');
+  if (course === 'ingles-iniciante') {
+    const modules=VideosModule.modulesFor(course);
+    app.innerHTML=`<section class="hero"><div><span class="eyebrow">Aprendizagem em vídeo</span><h1>Inglês para <em>iniciante</em></h1><p>Escolha um módulo para assistir à aula.</p></div></section><h2 class="choose-title">Módulos</h2><section class="cards" aria-label="Módulos de inglês para iniciante">${modules.map((module,i)=>`<button class="sim-card video-menu-card" data-action="videos" data-module-index="${i}"><h3>${escapeHTML(module.title)}</h3><div class="meta"><span>${module.count} ${module.count===1?'vídeo':'vídeos'}</span></div><span class="start">Assistir aula →</span></button>`).join('')}</section>`;
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
   if (course === 'ingles') {
     EnglishCourse.open();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -738,7 +746,7 @@ app.addEventListener('click', event => {
     },
     slides: () => { if (activeCourse === 'itil' || activeCourse === 'tenable') { showCourseNavigation(); SlidesModule.open(activeCourse === 'tenable' ? { title: 'Tenable Vulnerability Management', decks: TenableStudy.decks } : undefined); } },
     'tenable-material': () => { if (activeCourse === 'tenable') { showCourseNavigation(); tenableMaterials(); } },
-    videos: () => { if (activeCourse === 'itil' || activeCourse === 'tenable' || activeCourse === 'raciocinio') { showCourseNavigation(); VideosModule.open(activeCourse); } },
+    videos: () => { if (activeCourse === 'itil' || activeCourse === 'tenable' || activeCourse === 'raciocinio' || activeCourse === 'ingles-iniciante') { showCourseNavigation(); VideosModule.open(activeCourse, Number(control.dataset.moduleIndex || 0)); } },
     resume: () => resumeQuiz(Number(control.dataset.index)),
     'restart-saved': () => restartSavedQuiz(Number(control.dataset.index)),
     'go-to': () => goTo(Number(control.dataset.index)),

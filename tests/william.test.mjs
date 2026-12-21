@@ -126,7 +126,7 @@ Object.assign(fresh.context, { document: { querySelector: node, documentElement:
   window: { scrollY: 0, scrollTo() {}, addEventListener() {} }, requestAnimationFrame: callback => callback(),
   AuthGate: { initialize() {}, isAuthenticated: () => Boolean(accounts.currentUser()), currentUser: accounts.currentUser,
     canAccessCourse: accounts.canAccessCourse, progressKey: accounts.progressKey, isAdministrator: () => accounts.currentUser()?.role === 'admin' },
-  SlidesModule: { total: 233 }, VideosModule: { total: 32, countFor: () => 1 }
+  SlidesModule: { total: 233 }, VideosModule: { modulesFor: () => [{id:'modulo-1',title:'Módulo 1',count:1}], total: 32, countFor: () => 1 }
 });
 for (const file of ['questions.js', 'explanations.js', 'simulado3.js', 'ai901.js', 'ai901-explanations.js', 'Tenable/tenable.js',
   'Tenable/explicacoes_alternativas.js', 'Tenable/Simulados/Banco_complementar/integracao.js',

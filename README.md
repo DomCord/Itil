@@ -1,5 +1,13 @@
 # Study — ITIL v5, AI-901 e Tenable
 
+## Inglês para iniciante — aulas em vídeo
+
+Curso independente do piloto **Inglês do Zero**, acessível pelo menu principal. O **Módulo 1** contém somente o vídeo YouTube informado (`S45kHeWnT0M`), com player responsivo, tela cheia e link para abrir no YouTube. Use `node serve.mjs` e acesse `http://localhost:8080/` para os players incorporados.
+
+Administradores têm acesso. Para outras contas, libere **Inglês para iniciante** em **Administração → Usuários → Cursos liberados**. A permissão própria é `ingles-iniciante`; liberar o piloto `ingles` não concede acesso a este curso.
+
+Os próximos módulos podem ser acrescentados gradativamente à lista `BEGINNER_ENGLISH_VIDEO_LIBRARY` em `videos.js`, usando um ID próprio, nome do módulo e seus vídeos. O menu de módulos é montado a partir dessa lista. Teste: `node tests/beginner-english.test.mjs`.
+
 ## Inglês do Zero — piloto Pré-A1 ao A1
 
 Em **Inglês do Zero → Game**, escolha **Números por extenso**, **Dias da semana** (segunda-feira a domingo) ou **Meses do ano** (janeiro a dezembro). Os três games usam três corações, correção de escrita, avanço automático e uma mensagem de parabéns ao concluir.

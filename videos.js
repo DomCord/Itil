@@ -341,10 +341,24 @@ const VideosModule = (() => {
     }
   ];
 
+  // Acrescente os próximos módulos nesta lista, preservando o ID de cada módulo.
+  const BEGINNER_ENGLISH_VIDEO_LIBRARY = [
+    {
+      id: 'modulo-1',
+      name: 'Módulo 1',
+      videos: [{
+        title: 'Módulo 1 — Inglês para iniciante',
+        embedUrl: 'https://www.youtube.com/embed/S45kHeWnT0M?si=OFKlGHPs0VJJfZxg',
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        youtubeUrl: 'https://www.youtube.com/watch?v=S45kHeWnT0M'
+      }]
+    }
+  ];
   const LIBRARIES = {
     itil: { title: 'ITIL Foundation', folders: VIDEO_LIBRARY },
     tenable: { title: 'Tenable', folders: TENABLE_VIDEO_LIBRARY },
-    raciocinio: { title: 'Raciocínio Lógico', folders: LOGICAL_REASONING_VIDEO_LIBRARY }
+    raciocinio: { title: 'Raciocínio Lógico', folders: LOGICAL_REASONING_VIDEO_LIBRARY },
+    'ingles-iniciante': { title: 'Inglês para iniciante', description: 'Assista ao vídeo do módulo selecionado.', folders: BEGINNER_ENGLISH_VIDEO_LIBRARY }
   };
   const flattenVideos = folders => folders.flatMap(folder => folder.videos.map((video, folderVideoIndex) => ({
     ...video,
@@ -355,6 +369,7 @@ const VideosModule = (() => {
   })));
 
   const countFor = course => LIBRARIES[course]?.folders.reduce((total, folder) => total + folder.videos.length, 0) || 0;
+  const modulesFor = course => (LIBRARIES[course]?.folders || []).map(folder => ({id:folder.id,title:folder.name,count:folder.videos.length}));
   let activeLibrary = LIBRARIES.itil;
   let VIDEOS = flattenVideos(activeLibrary.folders);
   let activeIndex = 0;
@@ -404,7 +419,7 @@ const VideosModule = (() => {
             ${isSharePoint ? 'scrolling="no"' : 'loading="lazy"'}
             frameborder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="origin"
+            referrerpolicy="${video.referrerPolicy || 'origin'}"
             allowfullscreen></iframe>
         </div>` : openSharePointDirectly ? `<div class="study-video-http-notice study-video-safari-notice" role="status">
           <span aria-hidden="true">▶</span>
@@ -451,7 +466,7 @@ const VideosModule = (() => {
       .reduce((total, currentFolder) => total + currentFolder.videos.length, 0);
     const folderVideos = VIDEOS.slice(startIndex, startIndex + folder.videos.length);
     return `
-      <details class="video-folder" ${folderIndex === 0 ? 'open' : ''}>
+      <details class="video-folder" ${activeIndex >= startIndex && activeIndex < startIndex + folder.videos.length ? 'open' : ''}>
         <summary>
           <span class="video-folder-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5Z"></path></svg>
@@ -483,13 +498,14 @@ const VideosModule = (() => {
     });
   }
 
-  function open(course = 'itil') {
+  function open(course = 'itil', moduleIndex = 0) {
     if (!LIBRARIES[course]) return;
+    if (!Number.isInteger(moduleIndex) || moduleIndex < 0 || moduleIndex >= LIBRARIES[course].folders.length) return;
     if (typeof AuthGate !== 'undefined' && AuthGate.canAccessCourse && !AuthGate.canAccessCourse(course)) return;
     activeLibrary = LIBRARIES[course];
     activeLibrary.course = course;
     VIDEOS = flattenVideos(activeLibrary.folders);
-    activeIndex = 0;
+    activeIndex = activeLibrary.folders.slice(0,moduleIndex).reduce((total,folder)=>total+folder.videos.length,0);
     document.querySelector('#homeBtn').classList.remove('hidden');
     document.querySelector('#app').innerHTML = `
       <section class="videos-module">
@@ -497,7 +513,7 @@ const VideosModule = (() => {
           <div>
             <span class="eyebrow">Aprendizagem em vídeo</span>
             <h1>Vídeos ${activeLibrary.title}</h1>
-            <p>Assista ao conteúdo diretamente no painel e complemente o estudo dos slides e simulados.</p>
+            <p>${activeLibrary.description || 'Assista ao conteúdo diretamente no painel e complemente o estudo dos slides e simulados.'}</p>
           </div>
           <span class="videos-count">${VIDEOS.length.toString().padStart(2, '0')} ${VIDEOS.length === 1 ? 'vídeo' : 'vídeos'}</span>
         </header>
@@ -511,7 +527,7 @@ const VideosModule = (() => {
               ${activeLibrary.folders.map(folderMarkup).join('')}
             </div>
           </aside>
-          <div class="videos-viewer" id="videoViewer" role="tabpanel" aria-labelledby="videoTab0">
+          <div class="videos-viewer" id="videoViewer" role="tabpanel" aria-labelledby="videoTab${activeIndex}">
             ${videoMarkup(VIDEOS[activeIndex], activeIndex)}
           </div>
         </div>
@@ -524,5 +540,5 @@ const VideosModule = (() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  return { open, select, total: countFor('itil'), countFor };
+  return { open, select, total: countFor('itil'), countFor, modulesFor };
 })();

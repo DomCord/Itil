@@ -125,7 +125,7 @@ await admin.initialize();
 assert.equal(admin.auditLog().length, 3);
 await admin.updateUser('admin', { role: 'admin', courses: [], expiresOn: null, password: 'adminNova123' });
 assert.equal(admin.currentUser().role, 'admin');
-assert.equal(admin.currentUser().courses.length, 6);
+assert.equal(admin.currentUser().courses.length, 7);
 admin.logout();
 assert.equal(admin.currentUser(), null);
 await admin.login('admin', 'adminNova123');
@@ -148,7 +148,7 @@ Object.assign(context, { document: { querySelector: node, documentElement: { sty
   requestAnimationFrame: callback => callback(),
   AuthGate: { initialize() {}, isAuthenticated: () => Boolean(reader.currentUser()), canAccessCourse: reader.canAccessCourse,
     currentUser: reader.currentUser, progressKey: reader.progressKey, isAdministrator: () => reader.currentUser()?.role === 'admin' },
-  SlidesModule: { total: 233 }, VideosModule: { total: 32, countFor: () => 1 }, TenableStudy: { uniqueCount: () => 260 }
+  SlidesModule: { total: 233 }, VideosModule: { modulesFor: () => [{id:'modulo-1',title:'Módulo 1',count:1}], total: 32, countFor: () => 1 }, TenableStudy: { uniqueCount: () => 260 }
 });
 for (const file of ['questions.js', 'simulado3.js', 'ai901.js', 'app.js']) vm.runInContext(await readFile(new URL(file, root), 'utf8'), context);
 const run = code => vm.runInContext(code, context);

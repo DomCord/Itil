@@ -1,5 +1,13 @@
 # Validação — ITIL v5 e AI-901
 
+## Inglês para iniciante — Módulo 1 — 21/12/2026
+
+Novo curso independente (`ingles-iniciante`) com permissão própria no cadastro, menu de módulos e apenas o vídeo YouTube `S45kHeWnT0M` no Módulo 1. O player preserva o parâmetro `si` informado e a política `strict-origin-when-cross-origin`, adicionando a origem do portal para incorporação. A integração reutiliza a biblioteca de vídeos responsiva. A lista de módulos é extensível em `BEGINNER_ENGLISH_VIDEO_LIBRARY`, em `videos.js`.
+
+`beginner-english` aprovado: permissão própria, acesso separado do piloto, um módulo e um iframe, URL exata, tela cheia, retorno à lista, rejeição de índice inexistente e revogação de acesso. `security-center-course`, `english`, `english-calendar-games`, `quiz`, `question-metrics`, `game` e `history` também passaram. Os mocks da biblioteca de vídeos foram atualizados para fornecer `modulesFor`; contagens administrativas foram ajustadas para sete cursos.
+
+Edge headless: **87/87 verificações aprovadas**, em computador (1440×1050) e celular (390×844). Incluem a seleção do curso, Módulo 1, iframe do vídeo correto, política de referência, tela cheia, ausência de transbordamento e navegação de volta ao módulo e ao portal. A validação verifica a incorporação e a interface; a reprodução é fornecida pelo YouTube. Capturas em `.qa/beginner-english-desktop.png` e `.qa/beginner-english-mobile.png`.
+
 ## Games de dias da semana e meses — 21/12/2026
 
 O menu **Inglês do Zero → Game** oferece três treinamentos: números (40 itens), dias da semana (segunda-feira a domingo, sete itens) e meses (janeiro a dezembro, 12 itens). Os dois novos games compartilham o fluxo de escrita, avanço automático, três vidas, histórico de erros e mensagem de parabéns. O terceiro erro reinicia a lista completa do tema escolhido, inclusive ao praticar somente erros. Há opção de escolher outro game e repetir o mesmo tema.

@@ -24,7 +24,7 @@ function client(storage = new Map(), userId = 'metrics-test') {
       getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     AuthGate: { initialize() {}, isAuthenticated: () => true, canAccessCourse: () => true,
       progressKey: key => `study-user-${userId}:${key}` },
-    SlidesModule: { total: 233 }, VideosModule: { total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 }
+    SlidesModule: { total: 233 }, VideosModule: { modulesFor: () => [{id:'modulo-1',title:'Módulo 1',count:1}], total: 36, countFor: () => 36 }, TenableStudy: { uniqueCount: () => 260 }
   });
   const run = code => vm.runInContext(code, context);
   for (const [file, source] of sources) vm.runInContext(source, context, { filename: file });
