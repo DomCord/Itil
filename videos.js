@@ -371,8 +371,11 @@ const VideosModule = (() => {
 
   function prefersDirectSharePointPlayback() {
     const userAgent = navigator.userAgent || '';
+    const platform = navigator.platform || '';
     const isAppleMobile = /iPhone|iPad|iPod/.test(userAgent)
-      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      || /iPhone|iPad|iPod/.test(platform)
+      || (navigator.maxTouchPoints > 0
+        && (/MacIntel|Macintosh/.test(platform + userAgent) || /AppleWebKit/.test(userAgent)));
     const isSafariDesktop = /Safari/.test(userAgent)
       && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Android/.test(userAgent);
     return isAppleMobile || isSafariDesktop;
