@@ -1,5 +1,27 @@
 # Validação — ITIL v5 e AI-901
 
+## Game de escrita de números em inglês — 21/12/2026
+
+Ampliação da lista: dez mil até cem mil, em intervalos de dez mil, inseridos entre mil e milhão. O Game agora tem 40 números e mostra a contagem obtida do banco. `english-numbers` aprovado com a ordem completa, respostas dos 40 números, pontuação, vidas e reinício; `english` também aprovado.
+
+Sistema de vidas: três corações por rodada; cada erro limpa e refocaliza o campo, mantém a palavra digitada no histórico com a correção e consome uma vida. No terceiro erro, a lista completa recomeça com contadores zerados e três vidas novas, preservando os erros da rodada anterior para consulta. Respostas vazias não consomem vidas e acertos não recuperam corações. `english-numbers` e `english` aprovados. A validação atual no Edge passou em **49/49 verificações** nas duas resoluções, incluindo limpeza do campo, exibição do erro, perda de vida e reinício da lista completa mesmo após uma rodada reduzida de revisão. Capturas: `.qa/english-numbers-lives-desktop.png` e `.qa/english-numbers-lives-mobile.png`.
+
+Ajuste posterior: acertos agora avançam imediatamente, sem mensagem intermediária nem botão **Próximo número**. O campo da próxima pergunta recebe foco vazio e o último acerto abre diretamente o resultado. O teste `english-numbers` foi atualizado para validar o fluxo, preservando a contagem de tentativas e a repetição dos erros.
+
+Menu **Inglês do Zero → Game** com os 30 números fornecidos, de dez a bilhão. `node tests/english-numbers.test.mjs` aprovado: traduções, ordem, grafia, variantes de cem/mil/milhão/bilhão, rejeição de algarismos, correção, bloqueio até acertar, pontuação de primeira tentativa, prevenção de confirmação duplicada, repetição dos erros, retomada entre abas do curso e permissões. Os testes `english` e `english-accounts` também passaram.
+
+Edge headless: **41/41 verificações aprovadas** em computador (1440×1050) e celular (390×844), incluindo as 23 verificações anteriores do piloto e 18 do novo Game. As duas telas completaram os 30 números, exibiram a pontuação esperada e repetiram apenas o número errado; sem transbordamento horizontal ou erros JavaScript. Capturas em `.qa/english-numbers-desktop.png` e `.qa/english-numbers-mobile.png`.
+
+## Piloto de inglês Pré-A1 ao A1 — 21/12/2026
+
+- `node tests/english.test.mjs`: aprovado. Integridade das 15 aulas, 60 expressões e 45 exercícios; respostas, conclusão, retomada, revisões, isolamento, armazenamento ilegível, ausência de voz, importação com confirmação, validação de arquivo e mesclagem sem duplicar expressões.
+- `node tests/english-accounts.test.mjs`: aprovado. Acesso do administrador, concessão explícita ao aluno, chave de progresso por conta e revogação sem liberação automática posterior.
+- `node tests/security-center-course.test.mjs`: aprovado com contagens atualizadas para seis cursos (cinco se o material SC estiver indisponível).
+- Edge headless: **23/23 verificações aprovadas**, em 1440×1050 e 390×844. Navegação pelo menu, layout sem transbordamento, exercícios, conclusão, 15 aulas na trilha, revisão, retomada após recarregar, prévia de importação, mesclagem e retorno ao portal. Sem erros JavaScript. Relatório e capturas locais em `.qa/english-browser-report.json`, `.qa/english-desktop.png` e `.qa/english-mobile.png`.
+- Verificação completa: **12 arquivos de teste aprovados e quatro com falhas anteriores ao piloto**. `accounts`, `luciano` e `william` ainda esperam permissões sem `raciocinio`; o mesmo erro foi reproduzido carregando `accounts.js` original do Git em cópias isoladas dos testes. `videos-oficiais` usa um contexto VM sem `navigator`, exigido pelo código atual de vídeo. Esses problemas não impedem os testes específicos de inglês nem a navegação validada no Edge.
+
+A voz audível não foi avaliada automaticamente. Escrita livre e fala são práticas com autoavaliação, sem certificação de nível. Consulte [ENGLISH_PILOT.md](ENGLISH_PILOT.md).
+
 ## Pausa de 0,30 segundo entre letra e alternativa — 04/12/2026
 
 A pausa passou de 550 ms para 300 ms nos quatro MP3 compartilhados das letras A/B/C/D e na leitura de contingência pelo navegador. O gerador e o manifesto registram a nova duração; os nomes dos arquivos e as versões dos scripts foram atualizados para evitar reprodução em cache da pausa anterior. Uma comparação dos manifestos confirmou que enunciados, alternativas, explicações, voz e ritmo foram preservados. A análise dos quatro MP3 encontrou silêncios finais entre 0,292 e 0,300 segundo, conforme a resolução do áudio. Os arquivos anteriores foram guardados somente na área local de QA.

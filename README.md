@@ -1,5 +1,17 @@
 # Study — ITIL v5, AI-901 e Tenable
 
+## Inglês do Zero — piloto Pré-A1 ao A1
+
+O menu **Game** oferece o treino **Números por extenso**: 40 números em português, de dez a bilhão, para escrever em inglês. A atividade exige acertar para avançar, mostra correção, contabiliza acertos na primeira tentativa e permite repetir somente os erros. A rodada é temporária, sem alterar o progresso das aulas.
+
+O Game começa com três corações. Cada erro limpa o campo e fica visível com a correção, consumindo uma vida. O terceiro erro reinicia a lista completa, com pontuação zerada e três vidas novas. Acertos avançam imediatamente para o próximo número.
+
+O novo curso reúne **15 aulas**, **60 expressões** e **45 exercícios**, com diálogos por voz do navegador, traduções, prática escrita e oral, revisões espaçadas e progresso por usuário. Inclui exportação e importação de progresso por JSON e layout para celular. A etapa A1 é introdutória; a conclusão não certifica proficiência.
+
+Administradores já acessam **Inglês do Zero** no menu principal. Para outras contas, libere **Inglês do Zero · Pré-A1 ao A1** em **Administração → Usuários → Editar → Cursos liberados**. Abra localmente com `node serve.mjs`. Instruções, currículo, limitações e manutenção: [ENGLISH_PILOT.md](ENGLISH_PILOT.md).
+
+## Cursos existentes
+
 Após o login, o menu principal permite escolher **ITIL v5**, **AI-901**, **Tenable Vulnerability Management Specialist** ou **Tenable Security Center Specialist**, conforme os cursos liberados para a conta. Cada curso tem seu próprio menu, e os botões do cabeçalho permitem voltar ao curso ou trocar de curso. As credenciais e o progresso ITIL já salvo continuam válidos.
 
 O curso **Tenable Security Center Specialist** está incluído no Git e no carregamento padrão do site, com 150 questões em `Tenable/Simulados/Security_Center/`. Funciona no GitHub Pages e localmente, com tradução opcional para português do Brasil, correção em inglês e retomada no índice 19. A publicação foi habilitada por solicitação explícita do usuário; a atribuição e os termos originais da fonte permanecem nos materiais. A área Vulnerability Management mantém seus 13 simulados e 260 questões.

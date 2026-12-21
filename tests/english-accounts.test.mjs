@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {webcrypto} from 'node:crypto';
+import {TextEncoder} from 'node:util';
+import vm from 'node:vm';
+const local=new Map(),session=new Map();
+const storage=m=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)});
+const ctx=vm.createContext({crypto:webcrypto,TextEncoder,localStorage:storage(local),sessionStorage:storage(session)});
+vm.runInContext(await readFile(new URL('../accounts.js',import.meta.url),'utf8'),ctx);
+const a=vm.runInContext('PortalAccounts',ctx);
+await a.initialize();await a.login('admin','domcord');
+assert.ok(a.canAccessCourse('ingles'));
+const adminSession=session.get('study-session-v1');
+const user=await a.createUser({username:'qa.english',password:'EnglishTest2026',role:'user',courses:['ingles'],expiresOn:null});
+await a.login('qa.english','EnglishTest2026');
+assert.ok(a.canAccessCourse('ingles'));assert.equal(a.canAccessCourse('itil'),false);
+const learnerKey=a.progressKey('study-english-v1');
+const learnerSession=session.get('study-session-v1');
+session.set('study-session-v1',adminSession);
+assert.notEqual(a.progressKey('study-english-v1'),learnerKey);
+await a.updateUser(user.id,{role:'user',courses:[],expiresOn:null});
+session.set('study-session-v1',learnerSession);assert.equal(a.canAccessCourse('ingles'),false);
+await a.initialize();assert.equal(a.canAccessCourse('ingles'),false); // No automatic regrant.
+console.log('English permissions: admin access, explicit learner grant, storage namespace and revocation passed.');

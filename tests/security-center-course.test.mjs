@@ -63,7 +63,7 @@ run('beginNewQuiz(6)');assert.equal(run('activeQuiz'),null);
  assert.deepEqual(plain(run('activeQuiz.layout')),layout);assert.equal(run('answers.filter(Boolean).length'),1);
  session.set('study-session-v1',adminSession);run('courseHome("tenable")');assert.ok(!node('#app').innerHTML.includes('Security Center Specialist — 150 questions'));
  run('home()');assert.ok(node('#app').innerHTML.includes('Tenable Vulnerability Management Specialist'));assert.ok(node('#app').innerHTML.includes('data-course="tenable-sc"'));
- assert.equal((node('#app').innerHTML.match(/class="sim-card course-card"/g)||[]).length,4);
+ assert.equal((node('#app').innerHTML.match(/class="sim-card course-card"/g)||[]).length,6);
 // Se o material não carregar, uma conta somente SC recebe orientação de indisponibilidade.
 run('SIMULADOS.splice(19)');
 session.set('study-session-v1',userSession);run('home()');
@@ -71,7 +71,7 @@ assert.ok(!node('#app').innerHTML.includes('data-course="tenable-sc"'));
 assert.ok(node('#app').innerHTML.includes('indisponível no momento'));
 assert.ok(!node('#app').innerHTML.includes('Nenhum curso foi liberado'));
 session.set('study-session-v1',adminSession);run('home()');
-assert.equal((node('#app').innerHTML.match(/class="sim-card course-card"/g)||[]).length,3);
+assert.equal((node('#app').innerHTML.match(/class="sim-card course-card"/g)||[]).length,5);
 assert.ok(!node('#app').innerHTML.includes('indisponível no momento'));
 await accounts.updateUser(user.id,{role:'user',courses:[],expiresOn:null});
 session.set('study-session-v1',userSession);run('home()');

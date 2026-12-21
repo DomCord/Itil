@@ -15,7 +15,8 @@ const COURSES = {
   ai901: { title: 'AI-901', target: 80 },
   tenable: { title: 'Tenable Vulnerability Management Specialist', target: 90 },
   'tenable-sc': { title: 'Tenable Security Center Specialist', target: 90 },
-  raciocinio: { title: 'Raciocínio Lógico', target: 0 }
+  raciocinio: { title: 'Raciocínio Lógico', target: 0 },
+  ingles: { title: 'Inglês do Zero', target: 0 }
 };
 
 function escapeHTML(value) {
@@ -360,6 +361,7 @@ function optionExplanation(q, option, letter) {
 
 function closeGame() {
   if (typeof GameModule !== 'undefined') GameModule.close();
+  if (typeof EnglishCourse !== 'undefined') EnglishCourse.close();
 }
 
 function home() {
@@ -381,6 +383,7 @@ function home() {
     </section>
     <h2 class="choose-title">Escolha seu curso</h2>
     <section class="cards course-cards" aria-label="Cursos disponíveis">
+      ${allowedCourse('ingles') ? `<button class="sim-card course-card" data-action="course" data-course="ingles"><span class="course-icon" aria-hidden="true">EN</span><h3>Inglês do Zero</h3><p>Do primeiro contato às situações cotidianas. Ouça, pratique e revise no seu ritmo.</p><div class="meta"><span>Pré-A1 → A1 · piloto</span><span>15 aulas</span></div><span class="start">Começar a aprender →</span></button>` : ''}
       ${allowedCourse('itil') ? `<button class="sim-card course-card" data-action="course" data-course="itil"><span class="course-icon" aria-hidden="true">IT</span><h3>ITIL v5</h3><p>Gerenciamento de produtos e serviços digitais.</p><div class="meta"><span>3 simulados</span><span>${SlidesModule.total} slides</span><span>${VideosModule.total} vídeos</span></div><span class="start">Acessar material →</span></button>` : ''}
       ${allowedCourse('ai901') ? `<button class="sim-card course-card" data-action="course" data-course="ai901"><span class="course-icon" aria-hidden="true">AI</span><h3>AI-901</h3><p>Conceitos de IA e soluções com Microsoft Foundry.</p><div class="meta"><span>${aiSimulations.length} simulados</span><span>${aiQuestionCount} questões</span><span>${aiTopicCount} tópicos</span></div><span class="start">Acessar simulados →</span></button>` : ''}
       ${allowedCourse('tenable') ? `<button class="sim-card course-card" data-action="course" data-course="tenable"><span class="course-icon" aria-hidden="true">TV</span><h3>${escapeHTML(COURSES.tenable.title)}</h3><p>Vulnerability Management Specialist · Written Exam.</p><div class="meta"><span>${courseSimulations('tenable').length} simulados</span><span>${TenableStudy.uniqueCount()} questões</span><span>${VideosModule.countFor('tenable')} vídeo</span></div><span class="start">Acessar material →</span></button>` : ''}
@@ -403,6 +406,11 @@ function courseHome(course = activeCourse) {
   homeBtn.classList.remove('hidden');
   homeBtn.textContent = '← Menu principal';
   coursesBtn.classList.add('hidden');
+  if (course === 'ingles') {
+    EnglishCourse.open();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   const isITIL = course === 'itil';
   const isTenable = course === 'tenable';
   const isSC = course === 'tenable-sc';
