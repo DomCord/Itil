@@ -1,5 +1,85 @@
 # Validação — ITIL v5 e AI-901
 
+## Itens de cozinha — 36 itens e campos compactos — 22/12/2026
+
+Acrescentados prato, taça, janela, persiana, bancada, puxador, planta e faca aos 28 itens originais. A opção Todos exibe os 36 campos e destaca na fotografia o objeto do campo focado. Cinco filtros mantêm a navegação por tema, com sete itens nos quatro primeiros e oito em Mais itens. O layout usa nome e campo na mesma linha, em três colunas no computador, duas no tablet e uma no celular. Quadros de aproximadamente 62–64 px substituem os anteriores de cerca de 126 px.
+
+Testes english-kitchen-game, english-body-game, english-tableware-game e english aprovados; sintaxe e git diff --check sem erros. Edge headless: **49/49 verificações**, em 1440×1050 e 390×844. Conferidos os cinco grupos, foco e destaque em Todos, campos sem cortes, ampliação local, Enter, sinônimos, rascunhos, erro após 35 acertos limpando toda a rodada, conclusão dos 36, movimento reduzido, repetição, permissões e IDs únicos. Capturas inspecionadas: .qa/kitchen-compact-desktop.png, .qa/kitchen-compact-mobile.png e .qa/kitchen-extras-desktop.png. Relatório: .qa/kitchen-game-report.json.
+
+## Inglês para iniciante — verbos cumulativos e Módulo 10 — 22/12/2026
+
+Renomeados os títulos e as marcações automáticas: Desafio Módulo 1, Memorização 5 Verbos e Revisão Geral Verbos. Incluídos os oito novos conjuntos fornecidos, dos Módulos 3 a 9 · Parte 1, totalizando dez conjuntos de cinco verbos. As nove revisões acumulam 10, 15, 20, 25, 30, 35, 40, 45 e 50 verbos, na ordem informada. Os sentidos em português foram preservados, incluindo as distinções de do/make e pistas diferentes de go back/come back. A memorização mantém flashcards com giro, associação e três rodadas de escrita; cada revisão exige uma única sequência sem erros.
+
+Atividades agora podem pertencer ao vídeo de uma parte. O Módulo 6 tem cinco etapas por parte, com IDs separados e dez etapas totais. O Módulo 9 · Parte 1 tem memorização e revisão; a parte 2 continua com vídeo, somando seis etapas no módulo. O novo Módulo 10 incorpora exatamente NPC825DRYyM com si=wbQTRHs9V9LqAlwM, referrerpolicy e tela cheia. O curso tem dez módulos e 12 vídeos. Conclusões antigas dos Módulos 1 e 2 e marcações de vídeo mantêm seus IDs e permanecem válidas.
+
+Testes beginner-cumulative-verbs, beginner-challenge (dez conjuntos), beginner-review, beginner-module-game, beginner-english e beginner-progress aprovados. Edge headless: **137/137 verificações**, em 1440×1050 e 390×844, cobrindo os dez conjuntos, todas as revisões de 10–50 verbos, erro na última resposta de cada revisão, erro após 14 acertos na parte 2 do Módulo 6, independência entre partes, progresso agregado, preservação dos registros antigos e iframe, nomes, IDs únicos, conteúdo somente em vídeo nas partes sem vocabulário e persistência de 100% em todos os módulos após recarga. Capturas inspecionadas: .qa/beginner-module-1-renamed-desktop.png, .qa/beginner-module-6-part-2-renamed-mobile.png e .qa/beginner-review50-mobile.png. Relatório: .qa/beginner-cumulative-verbs-report.json.
+
+## Inglês do Zero — Itens de cozinha — 22/12/2026
+
+Sexto game do menu, com 28 alvos revisados individualmente na versão limpa da imagem do aluno. Nomes e variantes foram comparados com referências de ensino e dicionários; os pontos foram inspecionados visualmente. Pia/cuba, torneira, pano, cooktop, forno, panela e chaleira têm alvos distintos. Detalhes dos 28 nomes, alternativas, coordenadas e fontes em `KITCHEN_VALIDATION.md`; imagem e prompt em `assets/english/kitchen-scene.png` e `KITCHEN_PROMPT.md`.
+
+Quatro grupos de sete campos reduzem a sobreposição de setas, com uma contagem compartilhada de 28. Há ampliação da imagem com rolagem local. Os acertos e rascunhos sobrevivem à troca de grupo e às abas do curso. Um erro limpa todos os grupos, inclusive após 27 respostas corretas. Completar um grupo foca o próximo item pendente; recomeçar restaura o primeiro grupo e o tamanho da imagem. A conclusão tem efeito visual com movimento reduzido respeitado. O motor comum recebeu apenas pontos de extensão para foco e reinício por grupo.
+
+Testes `english-kitchen-game`, `english-body-game`, `english-tableware-game`, `english` e `beginner-english` aprovados. Edge headless: **43/43 verificações** do novo game, **31/31 de Utensílios de mesa** e **27/27 de Corpo Humano**, em desktop 1440×1050 e celular 390×844. Cobertura de grupos, imagens carregadas, ampliação, alias, Enter, foco, rascunhos, reinício integral, conclusão, movimento reduzido, permissões, IDs únicos e isolamento entre games. Relatório: `.qa/kitchen-game-report.json`; capturas dos quatro grupos: `.qa/kitchen-{structure,preparation,counter,environment}-{desktop,mobile}.png`.
+
+## Inglês do Zero — Utensílios de mesa — 22/12/2026
+
+Quinto card do menu Game, com seis itens da referência: guardanapo, garfo de mesa, prato raso, copo, faca de mesa e colher de sopa. A imagem foi editada com `image_gen` para remover todo o texto e as marcações originais; os números e as linhas são sobrepostos pelo site. Os campos aceitam expressões completas e equivalentes simples. Um erro, inclusive após cinco acertos, limpa todos os campos, acertos e rascunhos, mostra a correção e retorna o foco a Guardanapo. Concluir seis respostas ilumina a mesa, respeitando movimento reduzido.
+
+Corpo Humano e Utensílios compartilham o novo motor `english-diagram-game.js`, preservando jogos e IDs separados. Testes `english-tableware-game`, `english-body-game`, `english-numbers`, `english-calendar-games`, `english` e `beginner-english` aprovados. Os rótulos foram simplificados para Guardanapo, Garfo, Prato, Copo, Faca e Colher, com napkin, fork, plate, glass, knife e spoon nas correções. Edge headless: **31/31 verificações** do novo game e **27/27 do Corpo Humano**, em desktop e celular. Cobertura: imagem carregada, layout, Enter, rascunhos preservados, reinício integral, equivalências, conclusão, movimento reduzido, repetição, navegação entre abas, isolamento entre jogos, permissões e IDs únicos. Relatórios: `.qa/tableware-game-report.json` e `.qa/body-game-report.json`; capturas: `.qa/tableware-game-desktop.png` e `.qa/tableware-game-mobile.png`. Prompt final: `assets/english/TABLEWARE_PROMPT.md`.
+
+## Corpo Humano — ilustração anatômica realista — 22/12/2026
+
+Substituídos os traços do boneco e do detalhe posterior por PNGs anatômicos realistas com transparência, gerados pela ferramenta integrada `image_gen`. A versão final mostra musculatura facial e craniana, sem cabelo, vestuário ou genitais. Arquivos em `assets/english/human-body-muscles-front.png` e `human-body-muscles-back.png`; prompts finais em `assets/english/IMAGE_PROMPTS.md`. Linhas foram reposicionadas para a nova anatomia, e as imagens preservam suas proporções. Campos, vocabulário e reinício integral por erro foram mantidos.
+
+URLs das imagens são resolvidas em relação ao script, inclusive em subpastas como GitHub Pages. `english-body-game` aprovado; Edge headless: **27/27 verificações aprovadas** em computador e celular, incluindo carregamento e decodificação de ambas as imagens, conclusão animada e alternativa com movimento reduzido. Capturas finais inspecionadas em `.qa/body-game-desktop.png` e `.qa/body-game-mobile.png`.
+
+## Inglês do Zero — Corpo Humano — 22/12/2026
+
+Novo card no menu Game, separado das regras de vidas dos treinos anteriores. Inclui 19 termos da imagem de referência, campos em inglês ao lado dos nomes em português, boneco vetorial nas cores do tema, pontos numerados, linhas e detalhe posterior para costas. No celular, o desenho aparece acima dos campos com números correspondentes. Cada formulário tem label, confirmação por Enter ou botão e foco no próximo campo pendente. Acertos deixam os campos somente para leitura e iluminam os pontos. Um erro limpa todos os acertos e rascunhos, mostra a correção escapada e foca Cabeça. Concluir tudo aciona brilho e partículas no corpo, com alternativa estática para movimento reduzido.
+
+Testes `english-body-game`, `english-numbers`, `english-calendar-games` e `english` aprovados. O teste novo verifica reinício após 18 acertos, ordem livre, rascunhos preservados após acerto, campos limpos após erro, bloqueio de respostas após conclusão, repetição e permissões. Edge headless: **25/25 verificações aprovadas**, em 1440×1050 e 390×844, cobrindo os quatro cards, 19 campos/pontos, layout sem transbordamento, teclado, limpeza integral após erro, conclusão animada, movimento reduzido, navegação entre abas, IDs únicos e bloqueio após revogar acesso. Relatório: `.qa/body-game-report.json`; capturas: `.qa/body-game-desktop.png`, `.qa/body-game-mobile.png` e `.qa/body-game-complete-desktop.png`.
+
+## Módulo 2 — Desafio de verbos e Revisão Geral — 22/12/2026
+
+O Módulo 2 usa Go, go out, go back, come e come back no mesmo Desafio de três níveis: flashcards com giro, associação e escrita com 15 acertos consecutivos. “Go back” e “come back” têm dicas distintas: voltar (ir de volta) e voltar (vir de volta). A Revisão Geral fica abaixo, reunindo os dez verbos dos dois módulos e exigindo uma única sequência perfeita. Erro, inclusive na décima resposta, limpa o campo e reinicia a revisão. A conclusão é automática depois dos dez acertos; não há vidas. Mensagens do motor compartilhado respeitam uma ou três rodadas.
+
+O módulo soma cinco etapas de 20%: vídeo, três níveis do Desafio e revisão. Progresso, campos e partidas são separados entre atividades e módulos. Uma conclusão anterior apenas do vídeo passa a representar 20%, preservando a marcação do vídeo. O Desafio e a revisão podem ser praticados independentemente; os níveis internos do Desafio continuam sequenciais.
+
+Testes `beginner-challenge` (ambos os módulos), `beginner-review`, `beginner-progress`, `beginner-english` e `beginner-module-game` aprovados. Edge headless: **69/69 verificações aprovadas** em desktop 1440×1050 e celular 390×844, incluindo o fluxo anterior, os dois novos games, reinício após 14 acertos no Desafio e nove na revisão, normalização de expressões, campos independentes, marcações automáticas, porcentagem 0–100%, preservação do iframe e das conclusões do Módulo 1. Relatório: `.qa/beginner-challenge-progress-report.json`; captura: `.qa/beginner-module2-review-mobile.png`.
+
+## Progresso por módulo e Desafio de três níveis — 22/12/2026
+
+O curso iniciante mostra porcentagem de conclusão por módulo. Vídeos têm marcação manual **Assisti a este vídeo**; o game principal e os níveis do Desafio registram conclusão automaticamente. O Módulo 1 soma cinco etapas de 20% (vídeo, game e três níveis); os Módulos 6 e 9 somam duas etapas de 50%. O estado é separado por conta, persiste ao recarregar e permite desmarcar vídeos. Registros ilegíveis são preservados e falhas de gravação exibem aviso. Conclusões antigas ao desenvolvimento desta função não são inferidas retroativamente.
+
+O Desafio, abaixo do game principal, usa Have/ter, Want/querer, Need/precisar, Like/gostar e Use/usar: flashcards com revelação obrigatória; associação em colunas, traduções embaralhadas e feedback verde/vermelho; escrita com três rodadas perfeitas das cinco palavras. Qualquer erro no nível 3 reinicia os 15 acertos, preservando os níveis anteriores. Concluir esse nível marca o Desafio automaticamente. Os dois games usam IDs de campo diferentes e atualizam só seus próprios contêineres, preservando o iframe do vídeo.
+
+As dicas do game principal foram simplificadas conforme a nova lista: Depressa, que, Oi, Sim, Absolutamente, Claro, Onde, Não, Eu e Combinado. A regra de três rodadas das dez palavras foi preservada.
+
+Os flashcards agora usam somente o próprio cartão: primeiro clique revela a tradução com giro de 180° em 0,5 segundo; segundo clique mostra a próxima palavra. No último cartão, o segundo clique conclui o nível 1 e abre a associação. A revelação preserva o elemento para animar, as faces têm visibilidade acessível atualizada e o novo cartão recebe foco. Espaço e Enter funcionam como no botão nativo; a preferência por movimento reduzido desativa a transição.
+
+`beginner-progress`, `beginner-challenge`, `beginner-english`, `beginner-module-game`, `english-numbers` e `english-calendar-games` aprovados; `english`, `quiz`, `history`, `game` e `security-center-course` também passaram. Na revisão dos flashcards, `beginner-challenge` foi atualizado e aprovado. Edge headless: **51/51 verificações aprovadas** em 1440×1050 e 390×844, cobrindo giro, teclado, foco, movimento reduzido, fluxo 0–100%, checkboxes automáticos, níveis bloqueados/liberados, erro de associação, reinício da escrita após 14 acertos, persistência após recarga, separação por conta, 50% por parte e preservação do player. Relatório local: `.qa/beginner-challenge-progress-report.json`; capturas: `.qa/beginner-flashcard-mobile.png`, `.qa/beginner-challenge-pairs-mobile.png` e `.qa/beginner-progress-desktop.png`.
+
+## Inglês para iniciante — vídeos dos Módulos 3 a 9 — 22/12/2026
+
+Foram acrescentados nove vídeos nos Módulos 3, 4, 5, 6 (duas partes), 7, 8 e 9 (duas partes), preservando todos os IDs do YouTube e parâmetros `si` fornecidos. O curso agora tem nove módulos e 11 vídeos. Os Módulos 6 e 9 agrupam as partes 1 e 2 na mesma pasta e começam pela primeira parte. A seleção mantém a pasta do módulo aberta. Os novos módulos apresentam somente vídeos.
+
+`beginner-english`, `beginner-module-game` e `security-center-course` aprovados. A integração verifica todos os links, parâmetros, ordem das partes, contagens, isolamento do game e permissões. Edge headless: **67/67 verificações aprovadas** em 1440×1050 e 390×844, cobrindo os nove módulos, navegação nas duas partes dos Módulos 6 e 9, pastas abertas e ausência de transbordamento horizontal ou erros JavaScript. A reprodução continua sendo fornecida pelo YouTube. Relatório: `.qa/beginner-modules-3-9-report.json`; capturas: `.qa/beginner-module-6-mobile.png` e `.qa/beginner-module-9-desktop.png`.
+
+## Módulo 1 — três rodadas perfeitas — 22/12/2026
+
+O game do Módulo 1 agora exige três sequências completas das dez palavras, sem erros: 30 respostas corretas consecutivas. O modo de vidas foi removido somente desta atividade. As telas mostram a palavra atual, rodadas completas (0 a 3) e acertos consecutivos (0 a 30). Ao terminar uma rodada, a próxima começa automaticamente pela primeira palavra. Qualquer resposta errada mostra o erro e a correção, limpa e refocaliza o campo, volta à primeira palavra e zera todas as rodadas. Respostas vazias não alteram o progresso. O resultado aparece apenas após o trigésimo acerto consecutivo. Os games de números, dias e meses mantêm suas regras anteriores.
+
+`beginner-module-game`, `beginner-english`, `english-numbers`, `english-calendar-games` e `english` aprovados. O teste específico cobre erro após 29 acertos, reinício integral, ausência de vidas, transição automática entre rodadas, conclusão somente após 30 acertos e isolamento de permissões. Edge headless: **109/109 verificações aprovadas** em computador e celular, incluindo a preservação do iframe durante as três rodadas e os reinícios.
+
+## Inglês para iniciante — game do Módulo 1 e vídeo do Módulo 2 — 22/12/2026
+
+O Módulo 1 mantém seu vídeo e apresenta abaixo dele o treino das dez palavras fornecidas (Hurry, What, Hi, Yes, Absolutely, Sure, Where, No, Me e Deal). Todos os significados fornecidos aparecem em português; as respostas exigem a palavra em inglês. O Módulo 2 incorpora `fVZhgNAXMd0` com o parâmetro `si` fornecido e não apresenta game.
+
+O motor de escrita foi extraído para `english-writing-game.js` e reutilizado nos dois cursos. As regras anteriores foram preservadas: três corações, correção e histórico de erros, campo limpo e focado após erro, avanço imediato no acerto, reinício após três erros, repetição dos erros e parabéns. O game incorporado atualiza somente seu contêiner, preservando o elemento do player. O vocabulário fica em `beginner-english-data.js`. A montagem verifica permissão, conta atual, módulo ativo e se o contêiner continua na página.
+
+`beginner-module-game`, `beginner-english`, `english-numbers`, `english-calendar-games`, `english` e `security-center-course` aprovados. Edge headless: **105/105 verificações aprovadas** em 1440×1050 e 390×844, incluindo posição do game abaixo do vídeo, conclusão das dez palavras sem substituir o iframe, corações/reinício, troca entre módulos, Módulo 2 sem game e abertura direta pela lista de módulos. Capturas: `.qa/beginner-module-1-game-mobile.png` e `.qa/beginner-module-2-desktop.png`.
+
 ## Inglês para iniciante — Módulo 1 — 21/12/2026
 
 Novo curso independente (`ingles-iniciante`) com permissão própria no cadastro, menu de módulos e apenas o vídeo YouTube `S45kHeWnT0M` no Módulo 1. O player preserva o parâmetro `si` informado e a política `strict-origin-when-cross-origin`, adicionando a origem do portal para incorporação. A integração reutiliza a biblioteca de vídeos responsiva. A lista de módulos é extensível em `BEGINNER_ENGLISH_VIDEO_LIBRARY`, em `videos.js`.

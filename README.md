@@ -2,15 +2,44 @@
 
 ## Inglês para iniciante — aulas em vídeo
 
-Curso independente do piloto **Inglês do Zero**, acessível pelo menu principal. O **Módulo 1** contém somente o vídeo YouTube informado (`S45kHeWnT0M`), com player responsivo, tela cheia e link para abrir no YouTube. Use `node serve.mjs` e acesse `http://localhost:8080/` para os players incorporados.
+Curso independente do piloto **Inglês do Zero**, com **10 módulos e 12 vídeos**. O **Módulo 1** contém o vídeo S45kHeWnT0M, o **Desafio Módulo 1** de escrita das dez palavras (Hurry, What, Hi, Yes, Absolutely, Sure, Where, No, Me e Deal) e a **Memorização 5 Verbos**. O desafio exige três rodadas inteiras sem errar: 30 acertos consecutivos. Erro limpa o campo, mostra a correção e reinicia as três rodadas.
 
-Administradores têm acesso. Para outras contas, libere **Inglês para iniciante** em **Administração → Usuários → Cursos liberados**. A permissão própria é `ingles-iniciante`; liberar o piloto `ingles` não concede acesso a este curso.
+A **Memorização 5 Verbos** segue o mesmo padrão nos módulos e partes com vocabulário: flashcards que giram no primeiro clique e avançam no segundo; associação em colunas; escrita com três rodadas perfeitas dos cinco verbos, totalizando 15 acertos consecutivos. Os níveis são liberados em sequência e suas conclusões ficam salvas. Um erro no nível de escrita reinicia seus 15 acertos, preservando os níveis anteriores.
 
-Os próximos módulos podem ser acrescentados gradativamente à lista `BEGINNER_ENGLISH_VIDEO_LIBRARY` em `videos.js`, usando um ID próprio, nome do módulo e seus vídeos. O menu de módulos é montado a partir dessa lista. Teste: `node tests/beginner-english.test.mjs`.
+A partir do Módulo 2, a **Revisão Geral Verbos** reúne todos os verbos ensinados até aquele módulo ou parte. É necessário acertar a lista apenas uma vez, sem errar. Qualquer erro, inclusive na última resposta, limpa o campo, mostra a correção e volta ao primeiro verbo. As pistas de go back e come back distinguem ir de volta e vir de volta; do e make distinguem executar e criar.
+
+| Módulo / parte | Cinco verbos novos | Verbos na revisão |
+| --- | --- | --- |
+| 1 | Have, Want, Need, Like, Use | — |
+| 2 | Go, go out, go back, come, come back | 10 |
+| 3 | take, do, make, work, cook | 15 |
+| 4 | watch, can, think, speak, talk to | 20 |
+| 5 | walk, eat, drink, stay, say | 25 |
+| 6 · Parte 1 | be, get, know, see, look at | 30 |
+| 6 · Parte 2 | listen to, love, give, live, find | 35 |
+| 7 | tell, buy, sell, ask, feel | 40 |
+| 8 | try, call, stop, help, finish | 45 |
+| 9 · Parte 1 | start, play, let, study, sleep | 50 |
+
+O Módulo 9 · Parte 2 contém seu vídeo existente. O Módulo 10 contém o novo vídeo NPC825DRYyM com o parâmetro si fornecido. Ambos ficam somente com vídeo até receberem suas listas de palavras. Os players são responsivos, permitem tela cheia e têm link para abrir no YouTube. Responder às atividades preserva o iframe; sair da tela ou recarregar reinicia apenas a rodada em andamento.
+
+Cada módulo mostra sua porcentagem no menu, na biblioteca e junto ao vídeo. O aluno marca **Assisti a este vídeo** manualmente; atividades são marcadas automaticamente. Cada vídeo e nível conta como uma etapa. Módulos 1 a 5, 7 e 8 têm cinco etapas de 20%. O Módulo 6 tem dez etapas, cinco por parte, com conclusão independente: completar uma parte inteira vale 50%. O Módulo 9 tem seis etapas: cinco na parte 1 (83% arredondados) e o vídeo da parte 2 (17%). O Módulo 10 tem somente a etapa do vídeo. Acrescentar atividades pode reduzir a porcentagem exibida sem apagar as conclusões anteriores.
+
+O progresso fica salvo por conta neste navegador, na chave study-beginner-progress-v1. Os IDs existentes dos Módulos 1 e 2 e das marcações de vídeo foram preservados. Atividades das partes usam escopos distintos, como modulo-6:part-1 e modulo-6:part-2. Dados ilegíveis são preservados e falhas de gravação são informadas. Refazer uma atividade não apaga uma conclusão anterior.
+
+Administradores têm acesso. Para outras contas, libere **Inglês para iniciante** em **Administração → Usuários → Cursos liberados**. Sua permissão é ingles-iniciante, separada da permissão ingles do piloto. Execute node serve.mjs e abra http://localhost:8080/.
+
+Vocabulários e revisões cumulativas: beginner-english-data.js. Biblioteca e atividades por vídeo: videos.js. Memorização: beginner-challenge.js e beginner-challenge.css. Escrita compartilhada: english-writing-game.js. Testes: node tests/beginner-cumulative-verbs.test.mjs, node tests/beginner-challenge.test.mjs, node tests/beginner-review.test.mjs, node tests/beginner-english.test.mjs, node tests/beginner-progress.test.mjs e node tests/beginner-module-game.test.mjs.
 
 ## Inglês do Zero — piloto Pré-A1 ao A1
 
-Em **Inglês do Zero → Game**, escolha **Números por extenso**, **Dias da semana** (segunda-feira a domingo) ou **Meses do ano** (janeiro a dezembro). Os três games usam três corações, correção de escrita, avanço automático e uma mensagem de parabéns ao concluir.
+Em **Inglês do Zero → Game**, escolha **Números por extenso**, **Dias da semana** (segunda-feira a domingo), **Meses do ano** (janeiro a dezembro), **Corpo Humano**, **Utensílios de mesa** ou **Itens de cozinha**. Os três primeiros usam três corações, correção de escrita, avanço automático e uma mensagem de parabéns ao concluir.
+
+O **Itens de cozinha** tem **36 alvos revisados** na cena sem respostas visíveis. A opção Todos mostra os 36 campos compactos, com nome e resposta lado a lado; selecionar um campo destaca seu objeto na imagem. Há cinco filtros: Estrutura, Preparo, Bancada, Ambiente e Mais itens (sete nos quatro primeiros e oito no último). Trocar de grupo preserva acertos e rascunhos; a imagem pode ser ampliada com rolagem local. Os oito acréscimos são prato, taça, janela, persiana, bancada, puxador, planta e faca. Qualquer erro limpa a rodada inteira e retorna a Geladeira. São aceitas variantes americanas e britânicas equivalentes. Concluir tudo mostra parabéns e efeito na cena, respeitando movimento reduzido. Conferência dos nomes, variantes, pontos e fontes: [KITCHEN_VALIDATION.md](KITCHEN_VALIDATION.md). Teste: `node tests/english-kitchen-game.test.mjs`.
+
+O **Utensílios de mesa** usa uma fotografia sem respostas visíveis e seis referências numeradas: Guardanapo (napkin), Garfo (fork), Prato (plate), Copo (glass), Faca (knife) e Colher (spoon). Cada nome em português tem um campo para escrever em inglês, confirmado com Enter ou a seta, na ordem que o aluno preferir. As correções usam esses nomes simples; expressões equivalentes completas e serviette para guardanapo também são aceitas. Um erro apaga todos os acertos e rascunhos; é necessário completar os seis itens na mesma tentativa. A conclusão ilumina a mesa com um efeito visual, respeitando movimento reduzido. Implementação em `english-tableware-game.js`, com regras compartilhadas com Corpo Humano por `english-diagram-game.js`. Teste: `node tests/english-tableware-game.test.mjs`.
+
+O **Corpo Humano** tem uma ilustração anatômica realista sobre o tema escuro, com destaque verde nos acertos, com 19 partes ligadas aos nomes em português e campos ao lado para escrever em inglês. No celular, o desenho aparece acima dos campos com os mesmos números de referência. Confira cada resposta com Enter ou a seta; a ordem é livre. Uma resposta errada limpa todos os campos e acertos, mostra a correção e volta ao primeiro campo. Acertar tudo ilumina o boneco com uma animação de conclusão, respeitando a preferência de movimento reduzido. A partida é temporária; navegar entre abas do curso a preserva, mas trocar de game, sair do curso ou recarregar a reinicia. Teste: `node tests/english-body-game.test.mjs`.
 
 O menu **Game** oferece o treino **Números por extenso**: 40 números em português, de dez a bilhão, para escrever em inglês. A atividade exige acertar para avançar, mostra correção, contabiliza acertos na primeira tentativa e permite repetir somente os erros. A rodada é temporária, sem alterar o progresso das aulas.
 

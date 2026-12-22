@@ -23,7 +23,25 @@ As alternativas são reorganizadas por sessão. Exercícios de texto ignoram mai
 - **Minha trilha:** acesso às 15 aulas e indicação de prática iniciada/concluída.
 - **Revisar:** recuperação da expressão a partir do significado em português; só permite avaliar depois de revelar a resposta.
 - **Meu progresso:** práticas concluídas, exercícios corretos sem texto de apoio, revisões, dificuldades e transferência por arquivo.
-- **Game:** escolha entre Números por extenso (40 itens), Dias da semana (sete itens, de segunda-feira a domingo) e Meses do ano (12 itens, de janeiro a dezembro).
+- **Game:** escolha entre Números por extenso (40 itens), Dias da semana (sete itens, de segunda-feira a domingo), Meses do ano (12 itens, de janeiro a dezembro), Corpo Humano (19 partes), Utensílios de mesa (seis itens) e Itens de cozinha (36 itens).
+
+### Game — Itens de cozinha
+
+Usa uma versão da imagem do aluno sem legendas, com 36 alvos. Todos mostra os 36 campos compactos; focar um campo destaca seu objeto na imagem. Há cinco filtros: Estrutura, Preparo, Bancada, Ambiente e Mais itens, com sete, sete, sete, sete e oito itens. A rodada é compartilhada entre os filtros, preservando acertos e rascunhos. Um erro apaga tudo e retorna ao primeiro campo em Todos. Os oito novos alvos são prato, taça, janela, persiana, bancada, puxador, planta e faca. A última resposta também deve ser correta para concluir.
+
+A imagem pode ser ampliada, com rolagem dentro da moldura. Sinônimos americanos e britânicos relevantes são aceitos. Conclusão mostra parabéns e brilho/partículas na cena, com alternativa estática para movimento reduzido. A partida usa o motor `english-diagram-game.js`; vocabulário, grupos e pontos ficam em `english-kitchen-game.js`. Relatório completo dos 36 alvos e fontes: [KITCHEN_VALIDATION.md](KITCHEN_VALIDATION.md). Teste: `node tests/english-kitchen-game.test.mjs`.
+
+### Game — Utensílios de mesa
+
+Fotografia realista baseada na referência do aluno, sem nomes que revelem as respostas. Números ligam a imagem aos campos de Guardanapo, Garfo, Prato, Copo, Faca e Colher. As correções e os campos acertados usam napkin, fork, plate, glass, knife e spoon. Expressões completas equivalentes e serviette para guardanapo também são aceitas.
+
+Usa a mesma regra de Corpo Humano, implementada no motor comum `english-diagram-game.js`: conferir por Enter ou seta, ordem livre, acertos somente para leitura, rascunhos preservados após acerto e limpeza de tudo após um único erro. Seis respostas corretas concluem com brilho e partículas; há versão estática para movimento reduzido. Trocar de game, sair do curso ou recarregar reinicia a partida; navegar entre abas preserva a sessão. Teste: `node tests/english-tableware-game.test.mjs`. A imagem e o prompt final estão em `assets/english/`.
+
+### Game — Corpo Humano
+
+A ilustração anatômica realista mostra a musculatura, sem cabelo, vestuário ou genitais, sobre as cores do portal e liga números a Cabeça, Rosto, Orelha, Nariz, Braço, Mão, Dedo da mão, Joelho, Pé, Dedo do pé, Cabelo, Olho, Boca, Ombro, Peito, Cotovelo, Costas, Perna e Tornozelo. Há um detalhe de costas para essa parte. Cada nome tem um campo ao lado para a palavra em inglês no singular. Respostas são confirmadas com Enter ou a seta e podem ser dadas em qualquer ordem.
+
+Não há vidas: um erro apaga todas as respostas, inclusive rascunhos ainda não conferidos, mostra a escrita correta e devolve o foco ao primeiro campo. Ao acertar as 19 partes, o boneco acende com brilhos e uma mensagem de parabéns. A preferência de movimento reduzido exibe o efeito estático. No celular, o diagrama fica acima dos campos, ligados pelos mesmos números. Navegar entre abas preserva a rodada; trocar de game, sair do curso ou recarregar inicia outra. Implementação: `english-body-game.js` e `english-body-game.css`; teste: `node tests/english-body-game.test.mjs`.
 
 ### Games — Dias da semana e Meses do ano
 
@@ -67,6 +85,7 @@ Dados locais ilegíveis não são sobrescritos. O curso permite prática tempor�
 
 - `english-data.js`: conteúdo autoral, IDs de aulas, expressões e exercícios. Preserve IDs quando o objetivo e o gabarito continuarem equivalentes; mudanças incompatíveis exigem migração do progresso.
 - `english.js`: telas, exercícios, reprodução, persistência, revisão e exportação/importação.
+- `english-writing-game.js`: motor dos games de escrita, compartilhado com o treino de vocabulário do Módulo 1 de **Inglês para iniciante**. Cada área mantém sua própria rodada e permissão de acesso.
 - `english.css`: estilos responsivos que seguem o tema existente.
 - Integração: `index.html`, `app.js`, `accounts.js` e `admin.js`.
 

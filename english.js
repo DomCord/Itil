@@ -3,7 +3,7 @@ const EnglishCourse = (() => {
   const lessons = EnglishData.lessons;
   const intervals = [1, 3, 7, 15, 30];
   let root, state, readOnly = false, view = 'today', lessonId = null, reviewId = null, revealed = false;
-  let orders = {}, notice = '', owner = null, pendingImport = null, numberGame = null;
+  let orders = {}, notice = '', owner = null, pendingImport = null, numberGame = null, bodyGame = null, tablewareGame = null, kitchenGame = null;
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const normalize = text => String(text).normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:“”"']/g,'').replace(/\s+/g,' ').trim();
   const key = () => AuthGate.progressKey('study-english-v1');
@@ -129,47 +129,38 @@ const EnglishCourse = (() => {
   }
   function startNumberGame(items = null, restartErrors = [], type = 'numbers') {
     const config=EnglishData.writingGames[type];if(!config)return;
-    numberGame={type,config,items:[...(items || config.items)],index:0,attempts:0,firstTry:0,missed:[],tries:0,lives:3,mistakes:[],restartErrors,feedback:restartErrors.length?'Você perdeu os três corações. O jogo recomeçou do zero, com três vidas novas.':'',answer:''};
+    bodyGame=null;tablewareGame=null;kitchenGame=null;
+    numberGame=EnglishWritingGame.create(config,type,items,restartErrors);
     stop();view='game';render();root.querySelector('#en-number-answer')?.focus?.();
   }
-  function numberGameErrors(g) {
-    const mistakes=g.mistakes.length?g.mistakes:g.restartErrors;
-    if(!mistakes.length)return '';
-    return `<section class="en-game-errors" aria-label="Erros que custaram vidas"><h3>${g.mistakes.length?'Erros que custaram um coração':'Erros da rodada anterior · jogo reiniciado'}</h3><ul>${mistakes.map(m=>`<li><span aria-hidden="true">♡</span> ${esc(m.pt)}: você escreveu <strong class="en-wrong" lang="en">${esc(m.typed)}</strong>. Escrita correta: <strong lang="en">${esc(m.en)}</strong>.</li>`).join('')}</ul></section>`;
-  }
-  function numberGameLives(g) {
-    return `<span class="en-game-lives" role="img" aria-label="${g.lives} de 3 vidas">${[0,1,2].map(i=>`<span aria-hidden="true" class="${i<g.lives?'en-heart':'en-heart-lost'}">${i<g.lives?'♥':'♡'}</span>`).join('')}</span>`;
-  }
   function game() {
-    if(!numberGame)return `<article class="en-panel en-feature"><span class="eyebrow">Game · Treinamento de escrita</span><h2>Escolha seu treinamento</h2><p>Leia em português e escreva em inglês. Cada jogo tem três corações: erros mostram a correção e limpam o campo; acertos avançam automaticamente. Ao perder as três vidas, o treinamento escolhido recomeça do zero.</p><p>Sem cronômetro. As rodadas são temporárias e reiniciam ao recarregar ou trocar de game.</p></article><div class="en-lesson-grid">${Object.entries(EnglishData.writingGames).map(([id,c])=>`<article class="en-panel"><span class="eyebrow">${c.items.length} itens · 3 vidas</span><h2>${esc(c.title)}</h2><p>${esc(c.range)}</p>${btn('number-start','Começar treinamento →',`data-game="${id}"`,'primary')}</article>`).join('')}</div>`;
+    if(kitchenGame)return '<div id="en-kitchen-game"></div>';
+    if(tablewareGame)return '<div id="en-tableware-game"></div>';
+    if(bodyGame)return '<div id="en-body-game"></div>';
+    if(!numberGame)return `<article class="en-panel en-feature"><span class="eyebrow">Game · Treinamento de escrita</span><h2>Escolha seu treinamento</h2><p>Leia em português e escreva em inglês. Números, dias da semana e meses têm três corações. No Corpo Humano, em Utensílios de mesa e em Itens de cozinha, um erro apaga todas as respostas: complete cada imagem sem errar.</p><p>Sem cronômetro. As rodadas são temporárias e reiniciam ao recarregar ou trocar de game.</p></article><div class="en-lesson-grid">${Object.entries(EnglishData.writingGames).map(([id,c])=>`<article class="en-panel"><span class="eyebrow">${c.items.length} itens · 3 vidas</span><h2>${esc(c.title)}</h2><p>${esc(c.range)}</p>${btn('number-start','Começar treinamento →',`data-game="${id}"`,'primary')}</article>`).join('')}<article class="en-panel"><span class="eyebrow">19 partes · Sem vidas</span><h2>Corpo Humano</h2><p>Complete o boneco escrevendo as partes em inglês. Um único erro limpa todas as respostas; acerte tudo para iluminar o corpo.</p>${btn('body-start','Começar treinamento →','','primary')}</article><article class="en-panel"><span class="eyebrow">6 itens · Sem vidas</span><h2>Utensílios de mesa</h2><p>Observe a mesa e escreva os nomes em inglês. Um erro limpa todas as respostas; complete os seis itens para concluir.</p>${btn('tableware-start','Começar treinamento →','','primary')}</article><article class="en-panel"><span class="eyebrow">36 itens · Sem vidas</span><h2>Itens de cozinha</h2><p>Explore a cozinha com marcações revisadas. Complete os 36 itens. Um erro apaga todos os acertos.</p>${btn('kitchen-start','Começar treinamento →','','primary')}</article></div>`;
 
-    const g=numberGame, config=g.config;
-    if(g.index>=g.items.length)return `<article class="en-panel en-number-game"><span class="eyebrow">Treinamento concluído</span><h2 tabindex="-1" id="en-number-result">Parabéns por concluir o treinamento!</h2><p class="en-correct">Você escreveu os ${g.items.length} ${esc(config.plural)} em inglês e chegou ao final. Cada tentativa faz parte do seu aprendizado!</p><div class="en-stats"><div><strong class="en-number">${g.firstTry}/${g.items.length}</strong><p>Acertos na primeira tentativa</p></div><div><strong class="en-number">${g.attempts}</strong><p>Tentativas no total</p></div></div>${g.missed.length?`<h3>Para reforçar</h3><ul>${g.missed.map(p=>`<li>${esc(p.pt)} → <strong lang="en">${esc(p.en)}</strong></li>`).join('')}</ul>`:'<p class="en-correct">Você acertou todos na primeira tentativa!</p>'}<div class="en-actions">${btn('number-start',`Treinar os ${config.items.length} ${esc(config.plural)}`,`data-game="${g.type}"`,'primary')}${g.missed.length?btn('number-retry','Praticar os que errei'):''}${btn('game-menu','Escolher outro game')}</div></article>`;
-    const item=g.items[g.index];
-    return `<article class="en-panel en-number-game"><span class="eyebrow">Game · ${esc(config.title)}</span><div class="en-game-meta"><span>${esc(config.unit)} ${g.index+1} de ${g.items.length}</span>${numberGameLives(g)}<span>${g.firstTry} acertos de primeira</span></div><progress value="${g.index}" max="${g.items.length}" aria-label="Itens concluídos"></progress><p>${esc(config.prompt)}</p><h2 class="en-number-prompt">${esc(item.pt)}</h2><form data-en-number-form><label for="en-number-answer">Sua resposta em inglês</label><input id="en-number-answer" name="answer" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" aria-describedby="en-number-feedback" value="${esc(g.answer)}" required><button class="primary" type="submit">Conferir escrita</button><p id="en-number-feedback" role="status" aria-live="polite" class="en-feedback">${esc(g.feedback)}</p></form>${numberGameErrors(g)}<p>Maiúsculas e espaços extras são ignorados. ${esc(config.help)}</p>${btn('game-menu','Escolher outro game')}</article>`;
+    return EnglishWritingGame.markup(numberGame);
   }
   function numberAnswer(form) {
-    const g=numberGame;if(view!=='game'||!g||g.index>=g.items.length)return;
-    const value=String(new FormData(form).get('answer')||'').trim().slice(0,80);
-    if(!value)return;
-    const item=g.items[g.index];
-    g.answer='';g.attempts++;g.tries++;
-    const normalized=value.toLowerCase().replace(/\s+/g,' ');
-    if(item.answers.includes(normalized)){
-      if(g.tries===1)g.firstTry++;
-      g.index++;g.tries=0;g.feedback='';g.answer='';
-    }else{
-      if(!g.missed.some(p=>p.id===item.id))g.missed.push(item);
-      g.lives--;g.restartErrors=[];
-      g.mistakes.push({pt:item.pt,en:item.en,typed:value});
-      if(g.lives===0){startNumberGame(null,g.mistakes,g.type);return;}
-      g.feedback=`Ainda não. Você escreveu “${value}” e perdeu um coração. A escrita correta é “${item.en}”. Tente novamente. Restam ${g.lives} ${g.lives===1?'vida':'vidas'}.`;
-    }
-    render();root.querySelector(g.index>=g.items.length?'#en-number-result':'#en-number-answer')?.focus?.();
+    if(view!=='game' || !EnglishWritingGame.answer(numberGame,new FormData(form).get('answer')))return;
+    render();root.querySelector(numberGame.index>=numberGame.items.length?'#en-number-result':'#en-number-answer')?.focus?.();
   }
+
   function render() {
     if (!allowed()) return;
     shell(view==='lesson'?lesson():view==='trail'?trail():view==='review'?review():view==='game'?game():view==='progress'?report()+importPanel():today());
+    if(view==='game' && bodyGame){
+      const session=bodyGame;
+      HumanBodyGame.mount(root.querySelector('#en-body-game'),session,()=>allowed() && view==='game' && bodyGame===session);
+    }
+    if(view==='game' && tablewareGame){
+      const session=tablewareGame;
+      TablewareGame.mount(root.querySelector('#en-tableware-game'),session,()=>allowed() && view==='game' && tablewareGame===session);
+    }
+    if(view==='game' && kitchenGame){
+      const session=kitchenGame;
+      KitchenGame.mount(root.querySelector('#en-kitchen-game'),session,()=>allowed() && view==='game' && kitchenGame===session);
+    }
   }
   function complete(id) {
     const l=lessons.find(l=>l.id===id), p=progress(id);
@@ -204,8 +195,11 @@ const EnglishCourse = (() => {
     if (d.en==='reveal') { revealed=true; const value=root.querySelector('#en-recall')?.value||''; render(); const input=root.querySelector('#en-recall'); if(input)input.value=value; }
     if (d.en==='rate') rate(d.rating);
     if (d.en==='number-start') startNumberGame(null,[],d.game || 'numbers');
+    if (d.en==='body-start') {stop();numberGame=null;tablewareGame=null;kitchenGame=null;bodyGame=HumanBodyGame.create();view='game';render();root.querySelector('#en-body-head')?.focus?.();}
+    if (d.en==='tableware-start') {stop();numberGame=null;bodyGame=null;kitchenGame=null;tablewareGame=TablewareGame.create();view='game';render();root.querySelector('#en-tableware-napkin')?.focus?.();}
+    if (d.en==='kitchen-start') {stop();numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=KitchenGame.create();view='game';render();root.querySelector('#en-kitchen-fridge')?.focus?.();}
     if (d.en==='number-retry' && numberGame?.missed.length) startNumberGame(numberGame.missed,[],numberGame.type);
-    if (d.en==='game-menu') {numberGame=null;render();}
+    if (d.en==='game-menu') {numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=null;render();}
     if (d.en==='import-confirm') mergeImport();
     if (d.en==='import-cancel') {pendingImport=null;render();}
     if (d.en==='export') {
@@ -259,7 +253,7 @@ const EnglishCourse = (() => {
     if(!allowed())return;
     const target=document.querySelector('#app');
     if(root!==target) {root=target;root.addEventListener('click',click);root.addEventListener('submit',submit);root.addEventListener('input',input);}
-    stop(); notice=''; pendingImport=null; numberGame=null; orders={}; view='today'; state=load(); render();
+    stop(); notice=''; pendingImport=null; numberGame=null; bodyGame=null; tablewareGame=null; kitchenGame=null; orders={}; view='today'; state=load(); render();
   }
   return {open,close:stop};
 })();

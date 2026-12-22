@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const ctx=vm.createContext({FormData:class{constructor(form){this.form=form;}get(){return this.form.value;}}});
+for(const file of ['english-writing-game.js','beginner-english-data.js'])vm.runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
+const engine=vm.runInContext('EnglishWritingGame',ctx),config=vm.runInContext('BeginnerEnglishData.games["module-1"]',ctx);
+const items=JSON.parse(JSON.stringify(config.items));
+assert.deepEqual(items.map(p=>p.en),['Hurry','What','Hi','Yes','Absolutely','Sure','Where','No','Me','Deal']);
+assert.deepEqual(items.map(p=>p.pt),['Depressa','que','Oi','Sim','Absolutamente','Claro','Onde','Não','Eu','Combinado']);
+let allowed=true,focused=false;const events={};
+const container={isConnected:true,innerHTML:'',addEventListener:(type,fn)=>events[type]=fn,querySelector:()=>({focus(){focused=true;}})};
+engine.mount(container,config,()=>allowed);
+assert.match(container.innerHTML,/Desafio Módulo 1/);
+assert.match(container.innerHTML,/30 acertos consecutivos/);
+assert.doesNotMatch(container.innerHTML,/corações|vidas|<iframe/);
+const click=action=>events.click({target:{closest:()=>({dataset:{writingAction:action}})}});
+const answer=value=>events.submit({preventDefault(){},target:{closest:()=>({value})}});
+click('number-start');assert.match(container.innerHTML,/Palavra 1 de 10/);assert.ok(focused);
+assert.match(container.innerHTML,/>Depressa</);
+const before=container.innerHTML;answer(' ');assert.equal(container.innerHTML,before);
+answer('  HURRY  ');assert.match(container.innerHTML,/Palavra 2 de 10/);assert.doesNotMatch(container.innerHTML,/✓ Correto!/);
+answer('<b>fast</b>');assert.match(container.innerHTML,/Palavra 1 de 10/);
+assert.match(container.innerHTML,/Rodadas completas: 0 de 3/);assert.match(container.innerHTML,/0 acertos consecutivos/);
+assert.match(container.innerHTML,/id="en-number-answer"[^>]*value=""/);assert.match(container.innerHTML,/&lt;b&gt;fast&lt;\/b&gt;/);
+assert.doesNotMatch(container.innerHTML,/en-game-lives|♥|♡|coração|vidas/);
+for(let round=1;round<=2;round++){
+  for(const p of items)answer(p.en.toLowerCase());
+  assert.match(container.innerHTML,/Palavra 1 de 10/);
+  assert.ok(container.innerHTML.includes(`Rodadas completas: ${round} de 3`));
+  assert.ok(container.innerHTML.includes(`${round*10} acertos consecutivos`));
+  assert.doesNotMatch(container.innerHTML,/id="en-number-result"/);
+}
+for(const p of items.slice(0,9))answer(p.en);
+assert.match(container.innerHTML,/Palavra 10 de 10/);assert.match(container.innerHTML,/29 acertos consecutivos/);
+answer('wrong'); // Even the 30th response must be correct; any error resets all three rounds.
+assert.match(container.innerHTML,/Palavra 1 de 10/);assert.match(container.innerHTML,/Rodadas completas: 0 de 3/);
+assert.match(container.innerHTML,/0 acertos consecutivos/);assert.match(container.innerHTML,/Deal/);
+for(let round=1;round<=3;round++)for(const p of items)answer(p.en);
+assert.match(container.innerHTML,/Parabéns por concluir/);assert.match(container.innerHTML,/>3\/3</);assert.match(container.innerHTML,/>30</);
+assert.match(container.innerHTML,/10 palavras em 3 rodadas seguidas, sem errar/);
+assert.doesNotMatch(container.innerHTML,/data-writing-action="number-retry"|en-game-lives|♥|♡/);
+const finished=container.innerHTML;answer('Deal');assert.equal(container.innerHTML,finished);
+click('number-start');assert.match(container.innerHTML,/Rodadas completas: 0 de 3/);
+allowed=false;const locked=container.innerHTML;answer('Hurry');click('number-start');assert.equal(container.innerHTML,locked);
+allowed=true;container.isConnected=false;answer('Hurry');assert.equal(container.innerHTML,locked);
+console.log('Module 1: no lives, three perfect rounds/30 consecutive answers, automatic round transitions, reset even after 29 correct answers, cleared input, correction, completion and permission checks passed.');

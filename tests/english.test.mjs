@@ -11,7 +11,7 @@ const root={innerHTML:'',addEventListener:(name,fn)=>handlers[name]=fn,querySele
 const ctx=vm.createContext({Date:Clock,console,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
   AuthGate:{isAuthenticated:()=>true,canAccessCourse:()=>granted,currentUser:()=>({id:user}),progressKey:k=>user+'-'+k},
   document:{querySelector:()=>root},window:{},FormData:class {constructor(form){this.form=form;}get(){return this.form.value;}}});
-for(const file of ['english-data.js','english.js'])vm.runInContext(await read(file),ctx,{filename:file});
+for(const file of ['english-writing-game.js','english-data.js','english.js'])vm.runInContext(await read(file),ctx,{filename:file});
 const run=s=>vm.runInContext(s,ctx), lessons=JSON.parse(run('JSON.stringify(EnglishData.lessons)'));
 assert.equal(lessons.length,15);assert.equal(lessons.filter(l=>l.level==='Pré-A1').length,5);
 const ids=new Set();for(const l of lessons){

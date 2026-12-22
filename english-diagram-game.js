@@ -1,0 +1,42 @@
+/* Regras comuns dos games ilustrados: uma sequência sem erros, sem vidas. */
+const EnglishDiagramGame = (() => {
+  const create=()=>({answers:{},drafts:{},feedback:'',error:false,completed:false});
+  function answer(game,id,value,config){
+    const item=config.items.find(p=>p.id===id);
+    if(!item || game.completed || game.answers[id])return false;
+    value=String(value||'').trim().slice(0,80);if(!value)return false;
+    const normalized=value.toLowerCase().replace(/\s+/g,' ');
+    if(!(item.answers || [item.en]).includes(normalized)){
+      game.answers={};game.drafts={};game.error=true;
+      game.feedback=`${item.pt}: você escreveu “${value}”. A escrita correta é “${item.en}”. Todas as respostas foram apagadas. Comece novamente.`;
+    }else{
+      game.answers[id]=item.en;game.drafts[id]=item.en;game.error=false;
+      game.completed=config.items.every(p=>game.answers[p.id]);
+      game.feedback=game.completed?config.success:`${item.pt}: resposta correta. ${Object.keys(game.answers).length} de ${config.items.length} ${config.noun} ${config.doneWord||'concluídos'}.`;
+    }
+    return true;
+  }
+  function mount(container,game,allowed,config){
+    const {items,prefix}=config;
+    const canUse=()=>container.isConnected!==false && allowed();
+    const render=()=>{if(canUse())container.innerHTML=config.markup(game);};
+    container.addEventListener('input',event=>{
+      const id=event.target.dataset[prefix+'Input'];
+      if(!canUse() || game.completed || game.answers[id] || !items.some(p=>p.id===id))return;
+      game.drafts[id]=event.target.value.slice(0,80);
+    });
+    container.addEventListener('submit',event=>{
+      const form=event.target.closest(`[data-${prefix}-form]`);if(!form)return;
+      event.preventDefault();if(!canUse() || !answer(game,form.dataset[prefix+'Form'],new FormData(form).get('answer'),config))return;
+      const next=config.nextItem?config.nextItem(game):items.find(p=>!game.answers[p.id]);
+      render();
+      container.querySelector(game.completed?`#en-${prefix}-title`:`#en-${prefix}-${next.id}`)?.focus?.();
+    });
+    container.addEventListener('click',event=>{
+      if(!event.target.closest(`[data-${prefix}-action="restart"]`) || !canUse())return;
+      Object.assign(game,create());config.onReset?.(game);render();container.querySelector(`#en-${prefix}-${items[0].id}`)?.focus?.();
+    });
+    render();
+  }
+  return {create,answer,mount};
+})();

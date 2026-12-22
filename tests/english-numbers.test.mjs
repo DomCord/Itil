@@ -9,7 +9,7 @@ const ctx=vm.createContext({
   localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
   FormData:class{constructor(form){this.form=form;}get(){return this.form.value;}}
 });
-for(const file of ['english-data.js','english.js'])vm.runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
+for(const file of ['english-writing-game.js','english-data.js','english.js'])vm.runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const numbers=JSON.parse(run('JSON.stringify(EnglishData.numberGame)'));
 assert.equal(numbers.length,40);assert.equal(new Set(numbers.map(p=>p.id)).size,40);

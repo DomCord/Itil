@@ -6,7 +6,7 @@ const ctx=vm.createContext({document:{querySelector:()=>root},window:{},
   AuthGate:{isAuthenticated:()=>true,canAccessCourse:()=>true,currentUser:()=>({id:'calendar'}),progressKey:k=>k},
   localStorage:{getItem:()=>null,setItem(){}},FormData:class{constructor(form){this.form=form;}get(){return this.form.value;}}
 });
-for(const file of ['english-data.js','english.js'])vm.runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
+for(const file of ['english-writing-game.js','english-data.js','english.js'])vm.runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx), games=JSON.parse(run('JSON.stringify(EnglishData.writingGames)'));
 assert.deepEqual(games.weekdays.items.map(p=>[p.pt,p.en]),[['segunda-feira','Monday'],['terça-feira','Tuesday'],['quarta-feira','Wednesday'],['quinta-feira','Thursday'],['sexta-feira','Friday'],['sábado','Saturday'],['domingo','Sunday']]);
 assert.deepEqual(games.months.items.map(p=>[p.pt,p.en]),[['janeiro','January'],['fevereiro','February'],['março','March'],['abril','April'],['maio','May'],['junho','June'],['julho','July'],['agosto','August'],['setembro','September'],['outubro','October'],['novembro','November'],['dezembro','December']]);
