@@ -1,5 +1,29 @@
 # Validação — ITIL v5 e AI-901
 
+## Cozinha — pronúncia somente após acerto e mais lenta — 23/12/2026
+
+O motor de resposta notifica o item validado antes do avanço. A voz lê essa palavra, incluindo a última resposta da rodada, em velocidade 0,75 (antes 0,85). Abrir, selecionar, ampliar, digitar e errar ficam em silêncio. Ouvir último acerto repete somente uma resposta já acertada; fica desabilitado antes do primeiro acerto e após erro/reinício. Reativar o som não toca uma palavra nova. Vozerio atrasado mantém o último acerto como alvo, e erro/reinício cancela falas pendentes.
+
+Teste english-kitchen-audio atualizado: 36 acertos e palavra final, velocidade, silêncio antes de acertar e após erro, alias, avanço para outro campo sem ler a resposta seguinte, repetição restrita ao último acerto, silêncio ao navegar e reativar som, vozes atrasadas e limpeza. Edge headless: **97/97 verificações**, com síntese simulada, em computador 1440×1050 e celular 390×844. Relatório: .qa/kitchen-correct-audio-report.json.
+
+## Cozinha — pronúncia automática em inglês — 23/12/2026
+
+Pronúncia pelo SpeechSynthesis para os 36 nomes principais, na abertura e seleção de itens e nos avanços automáticos. Uma voz en-US é preferida; outra voz inglesa serve de alternativa. A voz anterior é cancelada antes de tocar outra. Incluídos Ouvir novamente e Som ligado/desligado, com foco de teclado preservado. A fala não é repetida ao ampliar, digitar ou redimensionar. Rascunhos e sequência são preservados. Ao sair por menu, aba ou curso, a fala para e os listeners são removidos. Ocultar a página interrompe a fala, mantendo o botão de repetição utilizável ao retornar.
+
+A síntese trata vozes carregadas tardiamente, ausência de voz inglesa, indisponibilidade da API, falhas e bloqueio de reprodução automática, sem impedir a escrita. Teste english-kitchen-audio cobre os 36 nomes, idioma, preferência/alternativa, cancelamento, repetição, silêncio, erros, vozes atrasadas, revisão após conclusão e limpeza. Edge headless: **105/105 verificações** em 1440×1050 e 390×844, com síntese simulada para testar eventos sem reproduzir som. O navegador real listou 49 vozes inglesas; a qualidade audível não foi avaliada automaticamente. Capturas inspecionadas: .qa/kitchen-voice-desktop.png e .qa/kitchen-voice-mobile.png. Relatório: .qa/kitchen-voice-report.json.
+
+## Cozinha e mesa — sequência aleatória por abertura — 23/12/2026
+
+Cada abertura sorteia uma permutação dos IDs dos itens com Fisher–Yates. Aberturas consecutivas não repetem a lista anterior. A ordem é própria de cada tentativa: renderização, troca de abas, rascunhos, erros e Recomeçar não sorteiam novamente. Campos da mesa, botões e filtros da cozinha, avanço automático e foco inicial/de reinício seguem a sequência sorteada. Números, coordenadas e respostas permanecem ligados aos objetos originais. Corpo Humano mantém sua ordem.
+
+Testes english-kitchen-game, english-tableware-game, english-body-game e english aprovados. RNG fixo cobre permutações completas, ausência de repetições consecutivas e preservação da numeração. Edge headless: **85/85 verificações** em computador 1440×1050 e celular 390×844, com múltiplas aberturas dos dois games, ordem estável na tentativa, foco, números, avanço, filtros, erro após 35/cinco acertos, conclusão, novo sorteio ao reabrir e layout sem transbordamento. Relatório: .qa/shuffled-diagrams-report.json.
+
+## Itens de cozinha — preenchimento junto ao objeto — 23/12/2026
+
+A caixa com nome em português, entrada em inglês e confirmação foi movida para dentro da foto. Uma seta verde liga a borda da caixa ao ponto do objeto selecionado. Há um campo por vez, avanço automático no acerto, botões Anterior/Próximo e seleção livre dos 36 itens pelos botões abaixo. Filtros, rascunhos, acertos, sinônimos, reinício integral ao errar e conclusão foram preservados. A posição é calculada na escala real da foto, com alvo fora da caixa; ampliação e redimensionamento recalculam caixa e seta. No celular, a imagem rola localmente e acompanha o campo.
+
+Edge headless: **166/166 verificações** em 1440×1050, 800×1000 e 390×844, incluindo geometria e alvo dos 36 itens em cada largura, campos legíveis dentro da cena e da área visível, filtros, rascunhos, Enter, avanço, leitura de itens acertados, zoom, erro após 35 acertos, conclusão de 36, repetição, permissões, IDs e movimento reduzido. Capturas inspecionadas de geladeira, pia, planta e lixeira: .qa/kitchen-overlay-{item}-{desktop,tablet,mobile}.png. Relatório: .qa/kitchen-overlay-report.json. O motor compartilhado ganhou um callback opcional após renderizar para posicionar o campo; Corpo Humano e Utensílios de mesa mantêm seus layouts.
+
 ## Itens de cozinha — 36 itens e campos compactos — 22/12/2026
 
 Acrescentados prato, taça, janela, persiana, bancada, puxador, planta e faca aos 28 itens originais. A opção Todos exibe os 36 campos e destaca na fotografia o objeto do campo focado. Cinco filtros mantêm a navegação por tema, com sete itens nos quatro primeiros e oito em Mais itens. O layout usa nome e campo na mesma linha, em três colunas no computador, duas no tablet e uma no celular. Quadros de aproximadamente 62–64 px substituem os anteriores de cerca de 126 px.

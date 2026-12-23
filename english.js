@@ -49,7 +49,7 @@ const EnglishCourse = (() => {
   function progress(id) { return state.lessons[id] ||= {draft:'',spoken:false,answers:{}}; }
   const due = () => phraseList().filter(p => state.reviews[p.id] && state.reviews[p.id].due <= Date.now());
   const nextLesson = () => lessons.find(l => !state.lessons[l.id]?.completedAt) || lessons[lessons.length-1];
-  function stop() { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel(); }
+  function stop() { if(typeof KitchenGame!=='undefined')KitchenGame.stopAudio?.(); if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel(); }
   function speak(text,slow=false) {
     stop();
     if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -196,10 +196,10 @@ const EnglishCourse = (() => {
     if (d.en==='rate') rate(d.rating);
     if (d.en==='number-start') startNumberGame(null,[],d.game || 'numbers');
     if (d.en==='body-start') {stop();numberGame=null;tablewareGame=null;kitchenGame=null;bodyGame=HumanBodyGame.create();view='game';render();root.querySelector('#en-body-head')?.focus?.();}
-    if (d.en==='tableware-start') {stop();numberGame=null;bodyGame=null;kitchenGame=null;tablewareGame=TablewareGame.create();view='game';render();root.querySelector('#en-tableware-napkin')?.focus?.();}
-    if (d.en==='kitchen-start') {stop();numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=KitchenGame.create();view='game';render();root.querySelector('#en-kitchen-fridge')?.focus?.();}
+    if (d.en==='tableware-start') {stop();numberGame=null;bodyGame=null;kitchenGame=null;tablewareGame=TablewareGame.create();view='game';render();root.querySelector('#en-tableware-'+tablewareGame.order[0])?.focus?.();}
+    if (d.en==='kitchen-start') {stop();numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=KitchenGame.create();view='game';render();root.querySelector('#en-kitchen-'+kitchenGame.focusedId)?.focus?.();}
     if (d.en==='number-retry' && numberGame?.missed.length) startNumberGame(numberGame.missed,[],numberGame.type);
-    if (d.en==='game-menu') {numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=null;render();}
+    if (d.en==='game-menu') {stop();numberGame=null;bodyGame=null;tablewareGame=null;kitchenGame=null;render();}
     if (d.en==='import-confirm') mergeImport();
     if (d.en==='import-cancel') {pendingImport=null;render();}
     if (d.en==='export') {

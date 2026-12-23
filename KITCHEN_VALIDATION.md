@@ -10,7 +10,8 @@ Revisão de 22/12/2026. Os 36 alvos foram conferidos visualmente na cena final. 
 - A panela vermelha é um pot, e a chaleira com bico e alça é uma kettle, não um teapot.
 - Os dois conjuntos da bancada são diferentes: facas no bloco e utensílios de preparo no recipiente metálico.
 - Jarra é pitcher/jug, não jar. A fritadeira ilustrada é a ar (air fryer), e não um termo genérico para toda fritadeira elétrica.
-- Todos mostra os 36 campos, com apenas o objeto selecionado destacado. Os cinco filtros exibem sete ou oito marcações por vez. Os 36 acertos pertencem à mesma rodada.
+- A caixa de preenchimento aparece sobre a fotografia, ligada ao alvo selecionado por uma seta verde. Só há um campo por vez. Os botões de seleção mostram os 36 itens em Todos ou os sete/oito itens de cada filtro. A sequência é embaralhada a cada abertura e respeitada pelos filtros e pelo avanço automático. Números e alvos continuam fixos. Rascunhos e sequência são preservados ao navegar; um erro reinicia no primeiro item sorteado.
+- Caixa e seta se reposicionam conforme a largura e a ampliação; o alvo fica fora da caixa. No celular, a foto tem largura mínima e rolagem local, acompanhando o campo selecionado. Os 36 acertos pertencem à mesma rodada.
 - Oito objetos visíveis foram acrescentados. Puxador aponta para a peça metálica, evitando presumir uma gaveta onde a imagem não a distingue.
 
 ## Conferência dos 36 itens
@@ -56,6 +57,10 @@ As coordenadas são os pontos que tocam os objetos na imagem de 1756 × 895 pixe
 | 34 | Puxador | handle | cabinet handle, door handle | Peça metálica horizontal sob o liquidificador. | 1085, 520 |
 | 35 | Planta | plant | houseplant, potted plant | Folhagem pendente junto à prateleira superior. | 1068, 87 |
 | 36 | Faca | knife | kitchen knife | Cabo de uma faca individual no bloco. | 453, 365 |
+
+## Pronúncia
+
+O áudio lê a coluna Inglês principal de cada item, sem alterar as alternativas aceitas. Somente uma resposta correta inicia a pronúncia da palavra acertada, preferindo voz en-US e aceitando outras vozes em inglês, em velocidade 0,75. Selecionar um item, redimensionar, ampliar, digitar ou errar não toca áudio. Ouvir último acerto cancela e repete a última palavra acertada, sem revelar a resposta do próximo campo. O botão fica desabilitado antes do primeiro acerto, após erro ou reinício. Som desligado silencia. O curso encerra a fala e remove listeners de carregamento de vozes ao sair. A ausência de voz inglesa ou bloqueio de reprodução automática é informada sem impedir o game.
 
 ## Fontes consultadas
 
